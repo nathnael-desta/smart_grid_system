@@ -1,0 +1,1465 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "mcp-excalidraw-server",
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "x": 250,
+      "y": 20,
+      "strokeColor": "#1e1e1e",
+      "text": "Agentic Smart Power Outage & Grid Health Monitoring System\nComplete Circuit Diagram",
+      "fontSize": 30,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:11.562Z",
+      "updatedAt": "2026-04-30T09:39:11.562Z",
+      "version": 1
+    },
+    {
+      "id": "zone-mega",
+      "type": "rectangle",
+      "x": 30,
+      "y": 100,
+      "width": 650,
+      "height": 1180,
+      "backgroundColor": "#a5d8ff",
+      "strokeColor": "#1971c2",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 25,
+      "createdAt": "2026-04-30T09:39:11.562Z",
+      "updatedAt": "2026-04-30T09:39:11.562Z",
+      "version": 1
+    },
+    {
+      "id": "zone-mega-label",
+      "type": "text",
+      "x": 50,
+      "y": 115,
+      "strokeColor": "#1971c2",
+      "text": "ARDUINO MEGA 2560 DOMAIN (5V)",
+      "fontSize": 22,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:11.562Z",
+      "updatedAt": "2026-04-30T09:39:11.562Z",
+      "version": 1
+    },
+    {
+      "id": "zone-esp",
+      "type": "rectangle",
+      "x": 780,
+      "y": 100,
+      "width": 580,
+      "height": 520,
+      "backgroundColor": "#eebefa",
+      "strokeColor": "#9c36b5",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 25,
+      "createdAt": "2026-04-30T09:39:11.562Z",
+      "updatedAt": "2026-04-30T09:39:11.562Z",
+      "version": 1
+    },
+    {
+      "id": "zone-esp-label",
+      "type": "text",
+      "x": 800,
+      "y": 115,
+      "strokeColor": "#9c36b5",
+      "text": "ESP32 DOMAIN (3.3V Logic)",
+      "fontSize": 22,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:11.562Z",
+      "updatedAt": "2026-04-30T09:39:11.562Z",
+      "version": 1
+    },
+    {
+      "id": "zone-backend",
+      "type": "rectangle",
+      "x": 780,
+      "y": 680,
+      "width": 580,
+      "height": 500,
+      "backgroundColor": "#ffd8a8",
+      "strokeColor": "#e8590c",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 25,
+      "createdAt": "2026-04-30T09:39:11.562Z",
+      "updatedAt": "2026-04-30T09:39:11.562Z",
+      "version": 1
+    },
+    {
+      "id": "zone-backend-label",
+      "type": "text",
+      "x": 800,
+      "y": 695,
+      "strokeColor": "#e8590c",
+      "text": "CLOUD / BACKEND (Software Stack)",
+      "fontSize": 22,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:11.562Z",
+      "updatedAt": "2026-04-30T09:39:11.562Z",
+      "version": 1
+    },
+    {
+      "id": "zone-power",
+      "type": "rectangle",
+      "x": 30,
+      "y": 1340,
+      "width": 1330,
+      "height": 140,
+      "backgroundColor": "#ffc9c9",
+      "strokeColor": "#e03131",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 25,
+      "createdAt": "2026-04-30T09:39:11.562Z",
+      "updatedAt": "2026-04-30T09:39:11.562Z",
+      "version": 1
+    },
+    {
+      "id": "zone-power-label",
+      "type": "text",
+      "x": 50,
+      "y": 1355,
+      "strokeColor": "#e03131",
+      "text": "POWER SUPPLY RAIL",
+      "fontSize": 22,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:11.562Z",
+      "updatedAt": "2026-04-30T09:39:11.562Z",
+      "version": 1
+    },
+    {
+      "id": "mega",
+      "type": "rectangle",
+      "x": 200,
+      "y": 160,
+      "width": 300,
+      "height": 110,
+      "backgroundColor": "#a5d8ff",
+      "strokeColor": "#1971c2",
+      "strokeWidth": 3,
+      "roughness": 1,
+      "label": {
+        "text": "Arduino Mega 2560\n(5V Logic)"
+      },
+      "fontSize": 22,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:25.811Z",
+      "updatedAt": "2026-04-30T09:39:25.811Z",
+      "version": 1
+    },
+    {
+      "id": "csv-note",
+      "type": "text",
+      "x": 520,
+      "y": 180,
+      "strokeColor": "#868e96",
+      "text": "Sends CSV packet\n\"V, I, T, H\" every 100ms",
+      "fontSize": 14,
+      "fontFamily": 3,
+      "createdAt": "2026-04-30T09:39:25.811Z",
+      "updatedAt": "2026-04-30T09:39:25.811Z",
+      "version": 1
+    },
+    {
+      "id": "esp32",
+      "type": "rectangle",
+      "x": 900,
+      "y": 160,
+      "width": 300,
+      "height": 110,
+      "backgroundColor": "#eebefa",
+      "strokeColor": "#9c36b5",
+      "strokeWidth": 3,
+      "roughness": 1,
+      "label": {
+        "text": "ESP32 DevKit\n(3.3V Logic / WiFi)"
+      },
+      "fontSize": 22,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:25.811Z",
+      "updatedAt": "2026-04-30T09:39:25.811Z",
+      "version": 1
+    },
+    {
+      "id": "sensors-label",
+      "type": "text",
+      "x": 60,
+      "y": 310,
+      "strokeColor": "#2f9e44",
+      "text": "SENSORS (Inputs to Mega)",
+      "fontSize": 20,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:40.891Z",
+      "updatedAt": "2026-04-30T09:39:40.891Z",
+      "version": 1
+    },
+    {
+      "id": "zmpt",
+      "type": "rectangle",
+      "x": 70,
+      "y": 360,
+      "width": 240,
+      "height": 90,
+      "backgroundColor": "#b2f2bb",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "label": {
+        "text": "ZMPT101B\nVoltage Sensor"
+      },
+      "fontSize": 18,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:40.891Z",
+      "updatedAt": "2026-04-30T09:39:40.891Z",
+      "version": 1
+    },
+    {
+      "id": "zmpt-pin",
+      "type": "text",
+      "x": 330,
+      "y": 370,
+      "strokeColor": "#2f9e44",
+      "text": "VCC → 5V\nGND → GND\nOut → A0",
+      "fontSize": 14,
+      "fontFamily": 3,
+      "createdAt": "2026-04-30T09:39:40.891Z",
+      "updatedAt": "2026-04-30T09:39:40.891Z",
+      "version": 1
+    },
+    {
+      "id": "acs712",
+      "type": "rectangle",
+      "x": 70,
+      "y": 490,
+      "width": 240,
+      "height": 90,
+      "backgroundColor": "#b2f2bb",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "label": {
+        "text": "ACS712\nCurrent Sensor"
+      },
+      "fontSize": 18,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:40.891Z",
+      "updatedAt": "2026-04-30T09:39:40.891Z",
+      "version": 1
+    },
+    {
+      "id": "acs712-pin",
+      "type": "text",
+      "x": 330,
+      "y": 500,
+      "strokeColor": "#2f9e44",
+      "text": "VCC → 5V\nGND → GND\nOut → A1",
+      "fontSize": 14,
+      "fontFamily": 3,
+      "createdAt": "2026-04-30T09:39:40.891Z",
+      "updatedAt": "2026-04-30T09:39:40.891Z",
+      "version": 1
+    },
+    {
+      "id": "dht11",
+      "type": "rectangle",
+      "x": 70,
+      "y": 620,
+      "width": 240,
+      "height": 90,
+      "backgroundColor": "#b2f2bb",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "label": {
+        "text": "DHT11\nTemp & Humidity"
+      },
+      "fontSize": 18,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:40.891Z",
+      "updatedAt": "2026-04-30T09:39:40.891Z",
+      "version": 1
+    },
+    {
+      "id": "dht11-pin",
+      "type": "text",
+      "x": 330,
+      "y": 630,
+      "strokeColor": "#2f9e44",
+      "text": "VCC → 5V\nGND → GND\nData → D2",
+      "fontSize": 14,
+      "fontFamily": 3,
+      "createdAt": "2026-04-30T09:39:40.891Z",
+      "updatedAt": "2026-04-30T09:39:40.891Z",
+      "version": 1
+    },
+    {
+      "id": "ldr",
+      "type": "rectangle",
+      "x": 70,
+      "y": 750,
+      "width": 240,
+      "height": 90,
+      "backgroundColor": "#b2f2bb",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "label": {
+        "text": "LDR (Photoresistor)\nLight Level Sensor"
+      },
+      "fontSize": 18,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:40.891Z",
+      "updatedAt": "2026-04-30T09:39:40.891Z",
+      "version": 1
+    },
+    {
+      "id": "ldr-pin",
+      "type": "text",
+      "x": 330,
+      "y": 760,
+      "strokeColor": "#2f9e44",
+      "text": "Leg1 → 5V\nLeg2 → A2\n  + 10kΩ → GND",
+      "fontSize": 14,
+      "fontFamily": 3,
+      "createdAt": "2026-04-30T09:39:40.891Z",
+      "updatedAt": "2026-04-30T09:39:40.891Z",
+      "version": 1
+    },
+    {
+      "id": "actuators-label",
+      "type": "text",
+      "x": 60,
+      "y": 890,
+      "strokeColor": "#e8590c",
+      "text": "ACTUATORS & DISPLAY (Outputs from Mega)",
+      "fontSize": 20,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:52.714Z",
+      "updatedAt": "2026-04-30T09:39:52.714Z",
+      "version": 1
+    },
+    {
+      "id": "relay",
+      "type": "rectangle",
+      "x": 70,
+      "y": 940,
+      "width": 240,
+      "height": 80,
+      "backgroundColor": "#ffd8a8",
+      "strokeColor": "#e8590c",
+      "strokeWidth": 2,
+      "label": {
+        "text": "1-Channel Relay\nSignal → D8"
+      },
+      "fontSize": 18,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:52.714Z",
+      "updatedAt": "2026-04-30T09:39:52.714Z",
+      "version": 1
+    },
+    {
+      "id": "rgb-led",
+      "type": "rectangle",
+      "x": 380,
+      "y": 940,
+      "width": 260,
+      "height": 80,
+      "backgroundColor": "#ffd8a8",
+      "strokeColor": "#e8590c",
+      "strokeWidth": 2,
+      "label": {
+        "text": "RGB LED (w/ resistors)\nR→D9  G→D10  B→D11"
+      },
+      "fontSize": 16,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:52.714Z",
+      "updatedAt": "2026-04-30T09:39:52.714Z",
+      "version": 1
+    },
+    {
+      "id": "buzzer",
+      "type": "rectangle",
+      "x": 70,
+      "y": 1060,
+      "width": 240,
+      "height": 80,
+      "backgroundColor": "#ffd8a8",
+      "strokeColor": "#e8590c",
+      "strokeWidth": 2,
+      "label": {
+        "text": "Active Buzzer\nVCC → D12, GND"
+      },
+      "fontSize": 18,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:52.714Z",
+      "updatedAt": "2026-04-30T09:39:52.714Z",
+      "version": 1
+    },
+    {
+      "id": "lcd",
+      "type": "rectangle",
+      "x": 380,
+      "y": 1060,
+      "width": 260,
+      "height": 80,
+      "backgroundColor": "#ffd8a8",
+      "strokeColor": "#e8590c",
+      "strokeWidth": 2,
+      "label": {
+        "text": "LCD 1602 (I2C)\nSDA→20  SCL→21"
+      },
+      "fontSize": 18,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:39:52.714Z",
+      "updatedAt": "2026-04-30T09:39:52.714Z",
+      "version": 1
+    },
+    {
+      "id": "link-label",
+      "type": "text",
+      "x": 810,
+      "y": 310,
+      "strokeColor": "#e03131",
+      "text": "INTER-BOARD SERIAL LINK",
+      "fontSize": 20,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:10.415Z",
+      "updatedAt": "2026-04-30T09:40:10.415Z",
+      "version": 1
+    },
+    {
+      "id": "diode",
+      "type": "rectangle",
+      "x": 820,
+      "y": 360,
+      "width": 240,
+      "height": 80,
+      "backgroundColor": "#e9ecef",
+      "strokeColor": "#868e96",
+      "strokeWidth": 2,
+      "label": {
+        "text": "1N4148 Diode\n(Level Shifter 5V→3.3V)"
+      },
+      "fontSize": 16,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:10.415Z",
+      "updatedAt": "2026-04-30T09:40:10.415Z",
+      "version": 1
+    },
+    {
+      "id": "pullup",
+      "type": "rectangle",
+      "x": 820,
+      "y": 480,
+      "width": 240,
+      "height": 70,
+      "backgroundColor": "#e9ecef",
+      "strokeColor": "#868e96",
+      "strokeWidth": 2,
+      "label": {
+        "text": "10kΩ Pull-up Resistor\nGPIO16 → 3.3V"
+      },
+      "fontSize": 16,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:10.416Z",
+      "updatedAt": "2026-04-30T09:40:10.416Z",
+      "version": 1
+    },
+    {
+      "id": "tx-detail",
+      "type": "text",
+      "x": 1090,
+      "y": 350,
+      "strokeColor": "#e03131",
+      "text": "TX Path (Mega → ESP32):\n\nMega Pin 18 (TX1)\n  → Cathode of 1N4148\n  → Anode → ESP32 GPIO 16 (RX2)\n  + 10kΩ pull-up to 3.3V",
+      "fontSize": 14,
+      "fontFamily": 3,
+      "createdAt": "2026-04-30T09:40:10.416Z",
+      "updatedAt": "2026-04-30T09:40:10.416Z",
+      "version": 1
+    },
+    {
+      "id": "rx-detail",
+      "type": "text",
+      "x": 1090,
+      "y": 490,
+      "strokeColor": "#9c36b5",
+      "text": "RX Path (ESP32 → Mega):\n\nESP32 GPIO 17 (TX2)\n  → Mega Pin 19 (RX1)\n  (Direct — 3.3V safe for 5V input)",
+      "fontSize": 14,
+      "fontFamily": 3,
+      "createdAt": "2026-04-30T09:40:10.416Z",
+      "updatedAt": "2026-04-30T09:40:10.416Z",
+      "version": 1
+    },
+    {
+      "id": "gnd-note",
+      "type": "text",
+      "x": 1090,
+      "y": 590,
+      "strokeColor": "#e03131",
+      "text": "Common GND:\nMega GND ↔ ESP32 GND\n(Required for signal reference)",
+      "fontSize": 14,
+      "fontFamily": 3,
+      "createdAt": "2026-04-30T09:40:10.416Z",
+      "updatedAt": "2026-04-30T09:40:10.416Z",
+      "version": 1
+    },
+    {
+      "id": "fastapi",
+      "type": "rectangle",
+      "x": 810,
+      "y": 740,
+      "width": 240,
+      "height": 80,
+      "backgroundColor": "#b2f2bb",
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "label": {
+        "text": "FastAPI Server\n(Intelligence Layer)"
+      },
+      "fontSize": 18,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:23.929Z",
+      "updatedAt": "2026-04-30T09:40:23.929Z",
+      "version": 1
+    },
+    {
+      "id": "pysad",
+      "type": "rectangle",
+      "x": 1090,
+      "y": 740,
+      "width": 240,
+      "height": 80,
+      "backgroundColor": "#99e9f2",
+      "strokeColor": "#0c8599",
+      "strokeWidth": 2,
+      "label": {
+        "text": "PySAD\nAnomaly Detection"
+      },
+      "fontSize": 18,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:23.929Z",
+      "updatedAt": "2026-04-30T09:40:23.929Z",
+      "version": 1
+    },
+    {
+      "id": "llm",
+      "type": "rectangle",
+      "x": 810,
+      "y": 880,
+      "width": 240,
+      "height": 80,
+      "backgroundColor": "#eebefa",
+      "strokeColor": "#9c36b5",
+      "strokeWidth": 2,
+      "label": {
+        "text": "LLM Agent\n(GPT-4o / Llama)"
+      },
+      "fontSize": 18,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:23.929Z",
+      "updatedAt": "2026-04-30T09:40:23.929Z",
+      "version": 1
+    },
+    {
+      "id": "rag",
+      "type": "rectangle",
+      "x": 1090,
+      "y": 880,
+      "width": 240,
+      "height": 80,
+      "backgroundColor": "#99e9f2",
+      "strokeColor": "#0c8599",
+      "strokeWidth": 2,
+      "label": {
+        "text": "RAG Knowledge Base\n(Grid Codes / ASHRAE)"
+      },
+      "fontSize": 16,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:23.929Z",
+      "updatedAt": "2026-04-30T09:40:23.929Z",
+      "version": 1
+    },
+    {
+      "id": "dashboard",
+      "type": "rectangle",
+      "x": 880,
+      "y": 1030,
+      "width": 260,
+      "height": 80,
+      "backgroundColor": "#a5d8ff",
+      "strokeColor": "#1971c2",
+      "strokeWidth": 2,
+      "label": {
+        "text": "React Dashboard\n(Live Visualization)"
+      },
+      "fontSize": 18,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:23.929Z",
+      "updatedAt": "2026-04-30T09:40:23.929Z",
+      "version": 1
+    },
+    {
+      "id": "battery",
+      "type": "rectangle",
+      "x": 60,
+      "y": 1380,
+      "width": 240,
+      "height": 70,
+      "backgroundColor": "#ffc9c9",
+      "strokeColor": "#e03131",
+      "strokeWidth": 2,
+      "label": {
+        "text": "9V Battery /\nPower Supply Module"
+      },
+      "fontSize": 18,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:50.392Z",
+      "updatedAt": "2026-04-30T09:40:50.392Z",
+      "version": 1
+    },
+    {
+      "id": "rail5v",
+      "type": "rectangle",
+      "x": 380,
+      "y": 1380,
+      "width": 220,
+      "height": 70,
+      "backgroundColor": "#ffc9c9",
+      "strokeColor": "#e03131",
+      "strokeWidth": 2,
+      "label": {
+        "text": "5V Rail\n(Sensors + Actuators)"
+      },
+      "fontSize": 16,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:50.392Z",
+      "updatedAt": "2026-04-30T09:40:50.392Z",
+      "version": 1
+    },
+    {
+      "id": "rail3v",
+      "type": "rectangle",
+      "x": 680,
+      "y": 1380,
+      "width": 220,
+      "height": 70,
+      "backgroundColor": "#ffc9c9",
+      "strokeColor": "#e03131",
+      "strokeWidth": 2,
+      "label": {
+        "text": "3.3V Rail\n(ESP32 Only)"
+      },
+      "fontSize": 16,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:50.392Z",
+      "updatedAt": "2026-04-30T09:40:50.392Z",
+      "version": 1
+    },
+    {
+      "id": "gnd-rail",
+      "type": "rectangle",
+      "x": 980,
+      "y": 1380,
+      "width": 220,
+      "height": 70,
+      "backgroundColor": "#ffc9c9",
+      "strokeColor": "#e03131",
+      "strokeWidth": 2,
+      "label": {
+        "text": "Common GND\n(All Boards)"
+      },
+      "fontSize": 16,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:50.393Z",
+      "updatedAt": "2026-04-30T09:40:50.393Z",
+      "version": 1
+    },
+    {
+      "id": "legend-title",
+      "type": "text",
+      "x": 60,
+      "y": 1530,
+      "strokeColor": "#1e1e1e",
+      "text": "LEGEND",
+      "fontSize": 22,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:50.393Z",
+      "updatedAt": "2026-04-30T09:40:50.393Z",
+      "version": 1
+    },
+    {
+      "id": "legend-green",
+      "type": "text",
+      "x": 60,
+      "y": 1570,
+      "strokeColor": "#2f9e44",
+      "text": "━━  Green solid: Sensor data path (analog/digital inputs)",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:50.393Z",
+      "updatedAt": "2026-04-30T09:40:50.393Z",
+      "version": 1
+    },
+    {
+      "id": "legend-orange",
+      "type": "text",
+      "x": 60,
+      "y": 1600,
+      "strokeColor": "#e8590c",
+      "text": "━━  Orange solid: Actuator control path (digital outputs)",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:50.393Z",
+      "updatedAt": "2026-04-30T09:40:50.393Z",
+      "version": 1
+    },
+    {
+      "id": "legend-red",
+      "type": "text",
+      "x": 60,
+      "y": 1630,
+      "strokeColor": "#e03131",
+      "text": "- -  Red dashed: Serial TX path (level-shifted via 1N4148 diode)",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:50.393Z",
+      "updatedAt": "2026-04-30T09:40:50.393Z",
+      "version": 1
+    },
+    {
+      "id": "legend-purple",
+      "type": "text",
+      "x": 60,
+      "y": 1660,
+      "strokeColor": "#9c36b5",
+      "text": "- -  Purple dashed: Serial RX path (direct 3.3V → 5V, safe)",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:50.393Z",
+      "updatedAt": "2026-04-30T09:40:50.393Z",
+      "version": 1
+    },
+    {
+      "id": "legend-gray",
+      "type": "text",
+      "x": 60,
+      "y": 1690,
+      "strokeColor": "#868e96",
+      "text": "···  Gray dotted: Pull-up resistor connection",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:50.393Z",
+      "updatedAt": "2026-04-30T09:40:50.393Z",
+      "version": 1
+    },
+    {
+      "id": "legend-blue",
+      "type": "text",
+      "x": 60,
+      "y": 1720,
+      "strokeColor": "#1971c2",
+      "text": "━━  Blue solid: WebSocket / visualization data",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:50.393Z",
+      "updatedAt": "2026-04-30T09:40:50.393Z",
+      "version": 1
+    },
+    {
+      "id": "legend-cyan",
+      "type": "text",
+      "x": 60,
+      "y": 1750,
+      "strokeColor": "#0c8599",
+      "text": "━━  Cyan solid: AI pipeline (stream → anomaly → LLM → RAG)",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:50.393Z",
+      "updatedAt": "2026-04-30T09:40:50.393Z",
+      "version": 1
+    },
+    {
+      "id": "demo-box",
+      "type": "rectangle",
+      "x": 680,
+      "y": 1530,
+      "width": 680,
+      "height": 250,
+      "backgroundColor": "#ffc9c9",
+      "strokeColor": "#e03131",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 30,
+      "createdAt": "2026-04-30T09:40:50.393Z",
+      "updatedAt": "2026-04-30T09:40:50.393Z",
+      "version": 1
+    },
+    {
+      "id": "demo-label",
+      "type": "text",
+      "x": 710,
+      "y": 1545,
+      "strokeColor": "#e03131",
+      "text": "DEMO SCENARIO (Agent Logic)",
+      "fontSize": 22,
+      "fontFamily": 2,
+      "createdAt": "2026-04-30T09:40:50.393Z",
+      "updatedAt": "2026-04-30T09:40:50.393Z",
+      "version": 1
+    },
+    {
+      "id": "demo-text",
+      "type": "text",
+      "x": 710,
+      "y": 1590,
+      "strokeColor": "#1e1e1e",
+      "text": "1. INPUT:  ACS712 detects high current + DHT11 detects high temp\n2. MEGA:   Sends CSV packet \"230.5, 4.8, 42, 85\" via Serial\n3. ESP32:  Forwards to FastAPI via WiFi / MQTT\n4. PySAD:  Flags anomaly → LLM reasons: \"Transformer stress\"\n5. RAG:    LLM queries ASHRAE load-shedding policy\n6. ACTION: Shed_Load command → ESP32 → Mega\n7. MEGA:   Trips Relay (D8), flashes RGB LED Red, Buzzer 2s",
+      "fontSize": 15,
+      "fontFamily": 3,
+      "createdAt": "2026-04-30T09:40:50.393Z",
+      "updatedAt": "2026-04-30T09:40:50.393Z",
+      "version": 1
+    },
+    {
+      "id": "arr-zmpt-mega",
+      "type": "arrow",
+      "x": 233.0478228083675,
+      "y": 353.8807104150636,
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "label": {
+        "text": "A0"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          65.48330175168613,
+          -77.76142083012724
+        ]
+      ],
+      "start": {
+        "id": "zmpt"
+      },
+      "end": {
+        "id": "mega"
+      },
+      "createdAt": "2026-04-30T09:41:14.275Z",
+      "updatedAt": "2026-04-30T09:41:14.275Z",
+      "version": 1
+    },
+    {
+      "id": "arr-acs-mega",
+      "type": "arrow",
+      "x": 216.07770876399965,
+      "y": 482.8445824720007,
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "label": {
+        "text": "A1"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          102.84458247200067,
+          -205.6891649440014
+        ]
+      ],
+      "start": {
+        "id": "acs712"
+      },
+      "end": {
+        "id": "mega"
+      },
+      "createdAt": "2026-04-30T09:41:14.275Z",
+      "updatedAt": "2026-04-30T09:41:14.275Z",
+      "version": 1
+    },
+    {
+      "id": "arr-dht-mega",
+      "type": "arrow",
+      "x": 208.68007734123844,
+      "y": 612.4622824777668,
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "label": {
+        "text": "D2"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          119.0842897619676,
+          -334.9245649555337
+        ]
+      ],
+      "start": {
+        "id": "dht11"
+      },
+      "end": {
+        "id": "mega"
+      },
+      "createdAt": "2026-04-30T09:41:14.275Z",
+      "updatedAt": "2026-04-30T09:41:14.275Z",
+      "version": 1
+    },
+    {
+      "id": "arr-ldr-mega",
+      "type": "arrow",
+      "x": 204.54122508845478,
+      "y": 742.2880590543514,
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "label": {
+        "text": "A2"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          128.15892913343527,
+          -464.5761181087028
+        ]
+      ],
+      "start": {
+        "id": "ldr"
+      },
+      "end": {
+        "id": "mega"
+      },
+      "createdAt": "2026-04-30T09:41:14.275Z",
+      "updatedAt": "2026-04-30T09:41:14.275Z",
+      "version": 1
+    },
+    {
+      "id": "arr-mega-relay",
+      "type": "arrow",
+      "x": 336.8589670937667,
+      "y": 277.8305635829279,
+      "strokeColor": "#e8590c",
+      "strokeWidth": 2,
+      "label": {
+        "text": "D8"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -136.8551890894942,
+          654.3388728341442
+        ]
+      ],
+      "start": {
+        "id": "mega"
+      },
+      "end": {
+        "id": "relay"
+      },
+      "createdAt": "2026-04-30T09:41:14.275Z",
+      "updatedAt": "2026-04-30T09:41:14.275Z",
+      "version": 1
+    },
+    {
+      "id": "arr-mega-rgb",
+      "type": "arrow",
+      "x": 363.1410329062333,
+      "y": 277.8305635829279,
+      "strokeColor": "#e8590c",
+      "strokeWidth": 2,
+      "label": {
+        "text": "D9-11"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          136.85518908949416,
+          654.3388728341442
+        ]
+      ],
+      "start": {
+        "id": "mega"
+      },
+      "end": {
+        "id": "rgb-led"
+      },
+      "createdAt": "2026-04-30T09:41:14.275Z",
+      "updatedAt": "2026-04-30T09:41:14.275Z",
+      "version": 1
+    },
+    {
+      "id": "arr-mega-buzzer",
+      "type": "arrow",
+      "x": 338.6332422792038,
+      "y": 277.87237864315415,
+      "strokeColor": "#e8590c",
+      "strokeWidth": 2,
+      "label": {
+        "text": "D12"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -139.97834896518722,
+          774.2552427136916
+        ]
+      ],
+      "start": {
+        "id": "mega"
+      },
+      "end": {
+        "id": "buzzer"
+      },
+      "createdAt": "2026-04-30T09:41:14.275Z",
+      "updatedAt": "2026-04-30T09:41:14.275Z",
+      "version": 1
+    },
+    {
+      "id": "arr-mega-lcd",
+      "type": "arrow",
+      "x": 361.3667577207962,
+      "y": 277.87237864315415,
+      "strokeColor": "#e8590c",
+      "strokeWidth": 2,
+      "label": {
+        "text": "I2C"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          139.9783489651872,
+          774.2552427136916
+        ]
+      ],
+      "start": {
+        "id": "mega"
+      },
+      "end": {
+        "id": "lcd"
+      },
+      "createdAt": "2026-04-30T09:41:14.275Z",
+      "updatedAt": "2026-04-30T09:41:14.275Z",
+      "version": 1
+    },
+    {
+      "id": "arr-mega-diode",
+      "type": "arrow",
+      "x": 507.6335341008793,
+      "y": 264.4274640824791,
+      "strokeColor": "#e03131",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "label": {
+        "text": "TX1 (Pin 18)"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          304.73293179824145,
+          95.5518514960587
+        ]
+      ],
+      "start": {
+        "id": "mega"
+      },
+      "end": {
+        "id": "diode"
+      },
+      "createdAt": "2026-04-30T09:41:14.275Z",
+      "updatedAt": "2026-04-30T09:41:14.275Z",
+      "version": 1
+    },
+    {
+      "id": "arr-diode-esp",
+      "type": "arrow",
+      "x": 967.8723869268009,
+      "y": 353.12371289583473,
+      "strokeColor": "#e03131",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "label": {
+        "text": "RX2 (GPIO16)"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          45.33630722747921,
+          -76.24742579166946
+        ]
+      ],
+      "start": {
+        "id": "diode"
+      },
+      "end": {
+        "id": "esp32"
+      },
+      "createdAt": "2026-04-30T09:41:14.275Z",
+      "updatedAt": "2026-04-30T09:41:14.275Z",
+      "version": 1
+    },
+    {
+      "id": "arr-pullup-esp",
+      "type": "arrow",
+      "x": 955.5873705266008,
+      "y": 472.4889894729071,
+      "strokeColor": "#868e96",
+      "strokeWidth": 1,
+      "strokeStyle": "dotted",
+      "label": {
+        "text": "3.3V pull-up"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          71.49192561346513,
+          -194.97797894581424
+        ]
+      ],
+      "start": {
+        "id": "pullup"
+      },
+      "end": {
+        "id": "esp32"
+      },
+      "createdAt": "2026-04-30T09:41:14.275Z",
+      "updatedAt": "2026-04-30T09:41:14.275Z",
+      "version": 1
+    },
+    {
+      "id": "arr-esp-mega",
+      "type": "arrow",
+      "x": 892,
+      "y": 215.00000000000003,
+      "strokeColor": "#9c36b5",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "label": {
+        "text": "TX2 (GPIO17) → RX1 (Pin 19)"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -384,
+          -2.842170943040401e-14
+        ]
+      ],
+      "start": {
+        "id": "esp32"
+      },
+      "end": {
+        "id": "mega"
+      },
+      "createdAt": "2026-04-30T09:41:14.276Z",
+      "updatedAt": "2026-04-30T09:41:14.276Z",
+      "version": 1
+    },
+    {
+      "id": "arr-esp-fastapi",
+      "type": "arrow",
+      "x": 1036.656542279821,
+      "y": 277.8254467658435,
+      "strokeColor": "#2f9e44",
+      "strokeWidth": 2,
+      "label": {
+        "text": "WiFi / MQTT"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -96.49892526760641,
+          454.34910646831304
+        ]
+      ],
+      "start": {
+        "id": "esp32"
+      },
+      "end": {
+        "id": "fastapi"
+      },
+      "createdAt": "2026-04-30T09:41:14.276Z",
+      "updatedAt": "2026-04-30T09:41:14.276Z",
+      "version": 1
+    },
+    {
+      "id": "arr-fastapi-pysad",
+      "type": "arrow",
+      "x": 1058,
+      "y": 780,
+      "strokeColor": "#0c8599",
+      "strokeWidth": 2,
+      "label": {
+        "text": "stream data"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          24,
+          0
+        ]
+      ],
+      "start": {
+        "id": "fastapi"
+      },
+      "end": {
+        "id": "pysad"
+      },
+      "createdAt": "2026-04-30T09:41:14.276Z",
+      "updatedAt": "2026-04-30T09:41:14.276Z",
+      "version": 1
+    },
+    {
+      "id": "arr-pysad-llm",
+      "type": "arrow",
+      "x": 1122.8445824720006,
+      "y": 823.5777087639997,
+      "strokeColor": "#9c36b5",
+      "strokeWidth": 2,
+      "label": {
+        "text": "anomaly?"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -105.68916494400128,
+          52.84458247200064
+        ]
+      ],
+      "start": {
+        "id": "pysad"
+      },
+      "end": {
+        "id": "llm"
+      },
+      "createdAt": "2026-04-30T09:41:14.276Z",
+      "updatedAt": "2026-04-30T09:41:14.276Z",
+      "version": 1
+    },
+    {
+      "id": "arr-llm-rag",
+      "type": "arrow",
+      "x": 1058,
+      "y": 920,
+      "strokeColor": "#0c8599",
+      "strokeWidth": 2,
+      "label": {
+        "text": "query policy"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          24,
+          0
+        ]
+      ],
+      "start": {
+        "id": "llm"
+      },
+      "end": {
+        "id": "rag"
+      },
+      "createdAt": "2026-04-30T09:41:14.276Z",
+      "updatedAt": "2026-04-30T09:41:14.276Z",
+      "version": 1
+    },
+    {
+      "id": "arr-llm-fastapi",
+      "type": "arrow",
+      "x": 930,
+      "y": 872,
+      "strokeColor": "#e03131",
+      "strokeWidth": 2,
+      "strokeStyle": "dashed",
+      "label": {
+        "text": "Shed_Load cmd"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -44
+        ]
+      ],
+      "start": {
+        "id": "llm"
+      },
+      "end": {
+        "id": "fastapi"
+      },
+      "createdAt": "2026-04-30T09:41:14.276Z",
+      "updatedAt": "2026-04-30T09:41:14.276Z",
+      "version": 1
+    },
+    {
+      "id": "arr-fastapi-dash",
+      "type": "arrow",
+      "x": 943.1619147436272,
+      "y": 827.7119409456486,
+      "strokeColor": "#1971c2",
+      "strokeWidth": 2,
+      "label": {
+        "text": "WebSocket"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          53.67617051274556,
+          194.57611810870276
+        ]
+      ],
+      "start": {
+        "id": "fastapi"
+      },
+      "end": {
+        "id": "dashboard"
+      },
+      "createdAt": "2026-04-30T09:41:14.276Z",
+      "updatedAt": "2026-04-30T09:41:14.276Z",
+      "version": 1
+    },
+    {
+      "id": "arr-battery-5v",
+      "type": "arrow",
+      "x": 308,
+      "y": 1415,
+      "strokeColor": "#e03131",
+      "strokeWidth": 2,
+      "label": {
+        "text": "5V"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          64,
+          0
+        ]
+      ],
+      "start": {
+        "id": "battery"
+      },
+      "end": {
+        "id": "rail5v"
+      },
+      "createdAt": "2026-04-30T09:41:14.276Z",
+      "updatedAt": "2026-04-30T09:41:14.276Z",
+      "version": 1
+    },
+    {
+      "id": "arr-battery-3v",
+      "type": "arrow",
+      "x": 308,
+      "y": 1415,
+      "strokeColor": "#e03131",
+      "strokeWidth": 2,
+      "label": {
+        "text": "3.3V"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          364,
+          0
+        ]
+      ],
+      "start": {
+        "id": "battery"
+      },
+      "end": {
+        "id": "rail3v"
+      },
+      "createdAt": "2026-04-30T09:41:14.276Z",
+      "updatedAt": "2026-04-30T09:41:14.276Z",
+      "version": 1
+    },
+    {
+      "id": "arr-battery-gnd",
+      "type": "arrow",
+      "x": 308,
+      "y": 1415,
+      "strokeColor": "#e03131",
+      "strokeWidth": 2,
+      "label": {
+        "text": "GND"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          664,
+          0
+        ]
+      ],
+      "start": {
+        "id": "battery"
+      },
+      "end": {
+        "id": "gnd-rail"
+      },
+      "createdAt": "2026-04-30T09:41:14.276Z",
+      "updatedAt": "2026-04-30T09:41:14.276Z",
+      "version": 1
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff",
+    "gridSize": null
+  }
+}
