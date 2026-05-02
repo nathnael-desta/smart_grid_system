@@ -17,8 +17,8 @@
       "opacity": 25,
       "createdAt": "2026-04-30T09:39:11.562Z",
       "updatedAt": "2026-04-30T09:39:11.562Z",
-      "version": 61,
-      "versionNonce": 1742077495,
+      "version": 62,
+      "versionNonce": 992189058,
       "index": "a1",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -28,8 +28,13 @@
       "groupIds": [],
       "frameId": null,
       "roundness": null,
-      "boundElements": [],
-      "updated": 1777707099457,
+      "boundElements": [
+        {
+          "id": "arr-fastapi-dash",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1777707774424,
       "link": null,
       "locked": false
     },
@@ -47,8 +52,8 @@
       "opacity": 25,
       "createdAt": "2026-04-30T09:39:11.562Z",
       "updatedAt": "2026-04-30T09:39:11.562Z",
-      "version": 61,
-      "versionNonce": 252125015,
+      "version": 62,
+      "versionNonce": 1692877854,
       "index": "a3",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -58,18 +63,23 @@
       "groupIds": [],
       "frameId": null,
       "roundness": null,
-      "boundElements": [],
-      "updated": 1777707099457,
+      "boundElements": [
+        {
+          "id": "arr-mega-diode",
+          "type": "arrow"
+        }
+      ],
+      "updated": 1777707749224,
       "link": null,
       "locked": false
     },
     {
       "id": "zone-backend",
       "type": "rectangle",
-      "x": 59.51583464087844,
-      "y": 642.6415617961939,
+      "x": 56.23423302239246,
+      "y": 625.4131532991428,
       "width": 580,
-      "height": 500,
+      "height": 611.5744550285214,
       "backgroundColor": "#ffd8a8",
       "strokeColor": "#e8590c",
       "strokeWidth": 2,
@@ -77,8 +87,8 @@
       "opacity": 25,
       "createdAt": "2026-04-30T09:39:11.562Z",
       "updatedAt": "2026-04-30T09:39:11.562Z",
-      "version": 61,
-      "versionNonce": 834083959,
+      "version": 221,
+      "versionNonce": 275692226,
       "index": "a5",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -89,7 +99,7 @@
       "frameId": null,
       "roundness": null,
       "boundElements": [],
-      "updated": 1777707099457,
+      "updated": 1777707818706,
       "link": null,
       "locked": false
     },
@@ -136,8 +146,8 @@
       "roughness": 1,
       "createdAt": "2026-04-30T09:39:25.811Z",
       "updatedAt": "2026-04-30T09:39:25.811Z",
-      "version": 61,
-      "versionNonce": 202746551,
+      "version": 62,
+      "versionNonce": 903828638,
       "index": "a9",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -152,9 +162,13 @@
         {
           "id": "text-for-mega",
           "type": "text"
+        },
+        {
+          "id": "arr-mega-diode",
+          "type": "arrow"
         }
       ],
-      "updated": 1777707099457,
+      "updated": 1777707749224,
       "link": null,
       "locked": false
     },
@@ -171,8 +185,8 @@
       "roughness": 1,
       "createdAt": "2026-04-30T09:39:25.811Z",
       "updatedAt": "2026-04-30T09:39:25.811Z",
-      "version": 61,
-      "versionNonce": 1469922263,
+      "version": 62,
+      "versionNonce": 135340382,
       "index": "aB",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -187,9 +201,13 @@
         {
           "id": "text-for-esp32",
           "type": "text"
+        },
+        {
+          "id": "arr-diode-esp",
+          "type": "arrow"
         }
       ],
-      "updated": 1777707099457,
+      "updated": 1777707760309,
       "link": null,
       "locked": false
     },
@@ -555,8 +573,8 @@
       "strokeWidth": 2,
       "createdAt": "2026-04-30T09:40:23.929Z",
       "updatedAt": "2026-04-30T09:40:23.929Z",
-      "version": 61,
-      "versionNonce": 1282879543,
+      "version": 62,
+      "versionNonce": 347890178,
       "index": "aW",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -572,9 +590,13 @@
         {
           "id": "text-for-fastapi",
           "type": "text"
+        },
+        {
+          "id": "arr-fastapi-dash",
+          "type": "arrow"
         }
       ],
-      "updated": 1777707099457,
+      "updated": 1777707774424,
       "link": null,
       "locked": false
     },
@@ -616,8 +638,8 @@
     {
       "id": "llm",
       "type": "rectangle",
-      "x": 89.51583464087844,
-      "y": 842.6415617961939,
+      "x": 98.9504392940255,
+      "y": 873.4065769694994,
       "width": 240,
       "height": 80,
       "backgroundColor": "#eebefa",
@@ -625,8 +647,8 @@
       "strokeWidth": 2,
       "createdAt": "2026-04-30T09:40:23.929Z",
       "updatedAt": "2026-04-30T09:40:23.929Z",
-      "version": 61,
-      "versionNonce": 1093914231,
+      "version": 287,
+      "versionNonce": 2109977566,
       "index": "aY",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -644,15 +666,15 @@
           "type": "text"
         }
       ],
-      "updated": 1777707099457,
+      "updated": 1777707798762,
       "link": null,
       "locked": false
     },
     {
       "id": "rag",
       "type": "rectangle",
-      "x": 369.51583464087844,
-      "y": 842.6415617961939,
+      "x": 384.28304192406506,
+      "y": 900.8899905243189,
       "width": 240,
       "height": 80,
       "backgroundColor": "#99e9f2",
@@ -660,8 +682,8 @@
       "strokeWidth": 2,
       "createdAt": "2026-04-30T09:40:23.929Z",
       "updatedAt": "2026-04-30T09:40:23.929Z",
-      "version": 61,
-      "versionNonce": 1421928343,
+      "version": 138,
+      "versionNonce": 25507678,
       "index": "aZ",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -679,15 +701,15 @@
           "type": "text"
         }
       ],
-      "updated": 1777707099457,
+      "updated": 1777707820261,
       "link": null,
       "locked": false
     },
     {
       "id": "dashboard",
       "type": "rectangle",
-      "x": 159.51583464087844,
-      "y": 992.6415617961939,
+      "x": 160.7464352478106,
+      "y": 1068.5285992236809,
       "width": 260,
       "height": 80,
       "backgroundColor": "#a5d8ff",
@@ -695,8 +717,8 @@
       "strokeWidth": 2,
       "createdAt": "2026-04-30T09:40:23.929Z",
       "updatedAt": "2026-04-30T09:40:23.929Z",
-      "version": 61,
-      "versionNonce": 1703795895,
+      "version": 92,
+      "versionNonce": 2003113538,
       "index": "aa",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -712,9 +734,13 @@
         {
           "id": "text-for-dashboard",
           "type": "text"
+        },
+        {
+          "id": "arr-fastapi-dash",
+          "type": "arrow"
         }
       ],
-      "updated": 1777707099457,
+      "updated": 1777707780638,
       "link": null,
       "locked": false
     },
@@ -730,8 +756,8 @@
       "strokeWidth": 2,
       "createdAt": "2026-04-30T09:40:50.392Z",
       "updatedAt": "2026-04-30T09:40:50.392Z",
-      "version": 61,
-      "versionNonce": 2000629207,
+      "version": 62,
+      "versionNonce": 1804963010,
       "index": "ab",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -747,9 +773,13 @@
         {
           "id": "text-for-battery",
           "type": "text"
+        },
+        {
+          "id": "arr-battery-gnd",
+          "type": "arrow"
         }
       ],
-      "updated": 1777707099457,
+      "updated": 1777707863046,
       "link": null,
       "locked": false
     },
@@ -826,7 +856,7 @@
     {
       "id": "gnd-rail",
       "type": "rectangle",
-      "x": 259.51583464087844,
+      "x": 408.47665967599687,
       "y": 1342.6415617961939,
       "width": 220,
       "height": 70,
@@ -835,8 +865,8 @@
       "strokeWidth": 2,
       "createdAt": "2026-04-30T09:40:50.393Z",
       "updatedAt": "2026-04-30T09:40:50.393Z",
-      "version": 61,
-      "versionNonce": 1638549815,
+      "version": 124,
+      "versionNonce": 2007954334,
       "index": "ae",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -854,7 +884,7 @@
           "type": "text"
         }
       ],
-      "updated": 1777707099457,
+      "updated": 1777707851818,
       "link": null,
       "locked": false
     },
@@ -1339,8 +1369,8 @@
     {
       "id": "arr-mega-diode",
       "type": "arrow",
-      "x": -212.8506312582423,
-      "y": 227.06902587867296,
+      "x": -245.25644724079072,
+      "y": 199.17541212154265,
       "strokeColor": "#e03131",
       "strokeWidth": 2,
       "strokeStyle": "dashed",
@@ -1350,8 +1380,8 @@
           0
         ],
         [
-          304.73293179824145,
-          95.5518514960587
+          294.0677265381622,
+          124.67606586012124
         ]
       ],
       "start": {
@@ -1362,9 +1392,9 @@
       },
       "createdAt": "2026-04-30T09:41:14.275Z",
       "updatedAt": "2026-04-30T09:41:14.275Z",
-      "version": 61,
+      "version": 229,
       "lastCommittedPoint": null,
-      "versionNonce": 1745649783,
+      "versionNonce": 1265452318,
       "index": "ay",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -1372,8 +1402,8 @@
       "opacity": 100,
       "angle": 0,
       "backgroundColor": "transparent",
-      "width": 304.73293179824145,
-      "height": 95.5518514960587,
+      "width": 294.0677265381622,
+      "height": 124.67606586012124,
       "seed": 1,
       "groupIds": [],
       "frameId": null,
@@ -1384,19 +1414,27 @@
           "type": "text"
         }
       ],
-      "updated": 1777707099457,
+      "updated": 1777707749924,
       "link": null,
       "locked": false,
-      "startBinding": null,
-      "endBinding": null,
+      "startBinding": {
+        "elementId": "mega",
+        "focus": -0.26610617753279825,
+        "gap": 24.77228188166916
+      },
+      "endBinding": {
+        "elementId": "zone-esp",
+        "focus": -0.33607339962165556,
+        "gap": 10.704555343506968
+      },
       "startArrowhead": null,
       "endArrowhead": "arrow"
     },
     {
       "id": "arr-diode-esp",
       "type": "arrow",
-      "x": 247.38822156767935,
-      "y": 315.7652746920286,
+      "x": 263.7962296601089,
+      "y": 313.7142736804749,
       "strokeColor": "#e03131",
       "strokeWidth": 2,
       "strokeStyle": "dashed",
@@ -1406,8 +1444,8 @@
           0
         ],
         [
-          45.33630722747921,
-          -76.24742579166946
+          28.928299135049656,
+          -74.19642478011576
         ]
       ],
       "start": {
@@ -1418,9 +1456,9 @@
       },
       "createdAt": "2026-04-30T09:41:14.275Z",
       "updatedAt": "2026-04-30T09:41:14.275Z",
-      "version": 61,
+      "version": 146,
       "lastCommittedPoint": null,
-      "versionNonce": 1102272919,
+      "versionNonce": 174146974,
       "index": "az",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -1428,8 +1466,8 @@
       "opacity": 100,
       "angle": 0,
       "backgroundColor": "transparent",
-      "width": 45.33630722747921,
-      "height": 76.24742579166946,
+      "width": 28.928299135049656,
+      "height": 74.19642478011576,
       "seed": 1,
       "groupIds": [],
       "frameId": null,
@@ -1440,11 +1478,19 @@
           "type": "text"
         }
       ],
-      "updated": 1777707099457,
+      "updated": 1777707761167,
       "link": null,
       "locked": false,
-      "startBinding": null,
-      "endBinding": null,
+      "startBinding": {
+        "elementId": "sensors-label",
+        "focus": 0,
+        "gap": 15.548434963726013
+      },
+      "endBinding": {
+        "elementId": "esp32",
+        "focus": 0.07388122510006423,
+        "gap": 6.876287104165272
+      },
       "startArrowhead": null,
       "endArrowhead": "arrow"
     },
@@ -1675,8 +1721,8 @@
     {
       "id": "arr-pysad-llm",
       "type": "arrow",
-      "x": 402.3604171128791,
-      "y": 786.2192705601935,
+      "x": 423.69082763303754,
+      "y": 813.2924839127022,
       "strokeColor": "#9c36b5",
       "strokeWidth": 2,
       "points": [
@@ -1697,9 +1743,9 @@
       },
       "createdAt": "2026-04-30T09:41:14.276Z",
       "updatedAt": "2026-04-30T09:41:14.276Z",
-      "version": 61,
+      "version": 143,
       "lastCommittedPoint": null,
-      "versionNonce": 1859484471,
+      "versionNonce": 1888907330,
       "index": "b04",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -1720,7 +1766,7 @@
           "type": "text"
         }
       ],
-      "updated": 1777707099457,
+      "updated": 1777707828060,
       "link": null,
       "locked": false,
       "startBinding": null,
@@ -1853,8 +1899,12 @@
           0
         ],
         [
-          53.67617051274556,
-          194.57611810870276
+          -208.4339331349222,
+          81.29295289625247
+        ],
+        [
+          -72.2552915966516,
+          303.68937192335943
         ]
       ],
       "start": {
@@ -1865,9 +1915,9 @@
       },
       "createdAt": "2026-04-30T09:41:14.276Z",
       "updatedAt": "2026-04-30T09:41:14.276Z",
-      "version": 61,
+      "version": 513,
       "lastCommittedPoint": null,
-      "versionNonce": 52368023,
+      "versionNonce": 127925534,
       "index": "b07",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -1876,8 +1926,8 @@
       "opacity": 100,
       "angle": 0,
       "backgroundColor": "transparent",
-      "width": 53.67617051274556,
-      "height": 194.57611810870276,
+      "width": 208.4339331349222,
+      "height": 303.68937192335943,
       "seed": 1,
       "groupIds": [],
       "frameId": null,
@@ -1888,11 +1938,19 @@
           "type": "text"
         }
       ],
-      "updated": 1777707099457,
+      "updated": 1777707787152,
       "link": null,
       "locked": false,
-      "startBinding": null,
-      "endBinding": null,
+      "startBinding": {
+        "elementId": "fastapi",
+        "focus": -0.6088020625986758,
+        "gap": 7.711940945648621
+      },
+      "endBinding": {
+        "elementId": "dashboard",
+        "focus": -0.8508738893272104,
+        "gap": 10.323977459956552
+      },
       "startArrowhead": null,
       "endArrowhead": "arrow"
     },
@@ -2013,7 +2071,7 @@
       "type": "arrow",
       "x": -412.48416535912156,
       "y": 1377.6415617961939,
-      "strokeColor": "#e03131",
+      "strokeColor": "#ffffff",
       "strokeWidth": 2,
       "points": [
         [
@@ -2021,8 +2079,8 @@
           0
         ],
         [
-          664,
-          0
+          812.5277993809466,
+          3.031179579203126
         ]
       ],
       "start": {
@@ -2033,9 +2091,9 @@
       },
       "createdAt": "2026-04-30T09:41:14.276Z",
       "updatedAt": "2026-04-30T09:41:14.276Z",
-      "version": 61,
+      "version": 178,
       "lastCommittedPoint": null,
-      "versionNonce": 1288922615,
+      "versionNonce": 33248130,
       "index": "b0A",
       "isDeleted": false,
       "fillStyle": "solid",
@@ -2044,8 +2102,8 @@
       "opacity": 100,
       "angle": 0,
       "backgroundColor": "transparent",
-      "width": 664,
-      "height": 0,
+      "width": 812.5277993809466,
+      "height": 3.031179579203126,
       "seed": 1,
       "groupIds": [],
       "frameId": null,
@@ -2056,11 +2114,19 @@
           "type": "text"
         }
       ],
-      "updated": 1777707099457,
+      "updated": 1777707869864,
       "link": null,
       "locked": false,
-      "startBinding": null,
-      "endBinding": null,
+      "startBinding": {
+        "elementId": "battery",
+        "focus": -0.013470873420606369,
+        "gap": 8
+      },
+      "endBinding": {
+        "elementId": "zone-power-label",
+        "focus": -1.70864974504137,
+        "gap": 9.431408383865346
+      },
       "startArrowhead": null,
       "endArrowhead": "arrow"
     },
@@ -2070,7 +2136,7 @@
       "x": -510.48416535912156,
       "y": 150.14156179619386,
       "width": 280,
-      "height": 55.0,
+      "height": 55,
       "text": "Arduino Mega 2560\n(5V Logic)",
       "fontSize": 22,
       "fontFamily": 2,
@@ -2095,7 +2161,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 49678722,
+      "index": "b0B",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-esp32",
@@ -2103,7 +2173,7 @@
       "x": 189.51583464087844,
       "y": 150.14156179619386,
       "width": 280,
-      "height": 55.0,
+      "height": 55,
       "text": "ESP32 DevKit\n(3.3V Logic / WiFi)",
       "fontSize": 22,
       "fontFamily": 2,
@@ -2128,7 +2198,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1449838494,
+      "index": "b0C",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-zmpt",
@@ -2136,7 +2210,7 @@
       "x": -640.4841653591216,
       "y": 345.14156179619386,
       "width": 220,
-      "height": 45.0,
+      "height": 45,
       "text": "ZMPT101B\nVoltage Sensor",
       "fontSize": 18,
       "fontFamily": 2,
@@ -2161,7 +2235,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 809339202,
+      "index": "b0D",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-acs712",
@@ -2169,7 +2247,7 @@
       "x": -640.4841653591216,
       "y": 475.14156179619386,
       "width": 220,
-      "height": 45.0,
+      "height": 45,
       "text": "ACS712\nCurrent Sensor",
       "fontSize": 18,
       "fontFamily": 2,
@@ -2194,7 +2272,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 590095326,
+      "index": "b0E",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-dht11",
@@ -2202,7 +2284,7 @@
       "x": -640.4841653591216,
       "y": 605.1415617961939,
       "width": 220,
-      "height": 45.0,
+      "height": 45,
       "text": "DHT11\nTemp & Humidity",
       "fontSize": 18,
       "fontFamily": 2,
@@ -2227,7 +2309,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 268374274,
+      "index": "b0F",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-ldr",
@@ -2235,7 +2321,7 @@
       "x": -640.4841653591216,
       "y": 735.1415617961939,
       "width": 220,
-      "height": 45.0,
+      "height": 45,
       "text": "LDR (Photoresistor)\nLight Level Sensor",
       "fontSize": 18,
       "fontFamily": 2,
@@ -2260,7 +2346,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1073215518,
+      "index": "b0G",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-relay",
@@ -2268,7 +2358,7 @@
       "x": -640.4841653591216,
       "y": 920.1415617961939,
       "width": 220,
-      "height": 45.0,
+      "height": 45,
       "text": "1-Channel Relay\nSignal → D8",
       "fontSize": 18,
       "fontFamily": 2,
@@ -2293,7 +2383,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1438228674,
+      "index": "b0H",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-rgb-led",
@@ -2301,7 +2395,7 @@
       "x": -330.48416535912156,
       "y": 922.6415617961939,
       "width": 240,
-      "height": 40.0,
+      "height": 40,
       "text": "RGB LED (w/ resistors)\nR→D9  G→D10  B→D11",
       "fontSize": 16,
       "fontFamily": 2,
@@ -2326,7 +2420,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 884950110,
+      "index": "b0I",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-buzzer",
@@ -2334,7 +2432,7 @@
       "x": -640.4841653591216,
       "y": 1040.1415617961939,
       "width": 220,
-      "height": 45.0,
+      "height": 45,
       "text": "Active Buzzer\nVCC → D12, GND",
       "fontSize": 18,
       "fontFamily": 2,
@@ -2359,7 +2457,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1829517442,
+      "index": "b0J",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-lcd",
@@ -2367,7 +2469,7 @@
       "x": -330.48416535912156,
       "y": 1040.1415617961939,
       "width": 240,
-      "height": 45.0,
+      "height": 45,
       "text": "LCD 1602 (I2C)\nSDA→20  SCL→21",
       "fontSize": 18,
       "fontFamily": 2,
@@ -2392,7 +2494,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1666386078,
+      "index": "b0K",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-diode",
@@ -2400,7 +2506,7 @@
       "x": 109.51583464087844,
       "y": 342.64156179619386,
       "width": 220,
-      "height": 40.0,
+      "height": 40,
       "text": "1N4148 Diode\n(Level Shifter 5V→3.3V)",
       "fontSize": 16,
       "fontFamily": 2,
@@ -2425,7 +2531,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1974851650,
+      "index": "b0L",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-pullup",
@@ -2433,7 +2543,7 @@
       "x": 109.51583464087844,
       "y": 457.64156179619386,
       "width": 220,
-      "height": 40.0,
+      "height": 40,
       "text": "10kΩ Pull-up Resistor\nGPIO16 → 3.3V",
       "fontSize": 16,
       "fontFamily": 2,
@@ -2458,7 +2568,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1264862430,
+      "index": "b0M",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-fastapi",
@@ -2466,7 +2580,7 @@
       "x": 99.51583464087844,
       "y": 720.1415617961939,
       "width": 220,
-      "height": 45.0,
+      "height": 45,
       "text": "FastAPI Server\n(Intelligence Layer)",
       "fontSize": 18,
       "fontFamily": 2,
@@ -2491,7 +2605,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1066762242,
+      "index": "b0N",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-pysad",
@@ -2499,7 +2617,7 @@
       "x": 379.51583464087844,
       "y": 720.1415617961939,
       "width": 220,
-      "height": 45.0,
+      "height": 45,
       "text": "PySAD\nAnomaly Detection",
       "fontSize": 18,
       "fontFamily": 2,
@@ -2524,15 +2642,19 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1317271838,
+      "index": "b0O",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-llm",
       "type": "text",
-      "x": 99.51583464087844,
-      "y": 860.1415617961939,
+      "x": 108.9504392940255,
+      "y": 890.9065769694994,
       "width": 220,
-      "height": 45.0,
+      "height": 45,
       "text": "LLM Agent\n(GPT-4o / Llama)",
       "fontSize": 18,
       "fontFamily": 2,
@@ -2557,15 +2679,19 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 228,
+      "versionNonce": 18712606,
+      "index": "b0P",
+      "updated": 1777707798762
     },
     {
       "id": "text-for-rag",
       "type": "text",
-      "x": 379.51583464087844,
-      "y": 862.6415617961939,
-      "width": 220,
-      "height": 40.0,
+      "x": 418.92757317406506,
+      "y": 920.8899905243189,
+      "width": 170.7109375,
+      "height": 40,
       "text": "RAG Knowledge Base\n(Grid Codes / ASHRAE)",
       "fontSize": 16,
       "fontFamily": 2,
@@ -2590,15 +2716,19 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 80,
+      "versionNonce": 835779842,
+      "index": "b0Q",
+      "updated": 1777707820386
     },
     {
       "id": "text-for-dashboard",
       "type": "text",
-      "x": 169.51583464087844,
-      "y": 1010.1415617961939,
+      "x": 170.7464352478106,
+      "y": 1086.0285992236809,
       "width": 240,
-      "height": 45.0,
+      "height": 45,
       "text": "React Dashboard\n(Live Visualization)",
       "fontSize": 18,
       "fontFamily": 2,
@@ -2623,7 +2753,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 32,
+      "versionNonce": 1817253470,
+      "index": "b0R",
+      "updated": 1777707768680
     },
     {
       "id": "text-for-battery",
@@ -2631,7 +2765,7 @@
       "x": -650.4841653591216,
       "y": 1355.1415617961939,
       "width": 220,
-      "height": 45.0,
+      "height": 45,
       "text": "9V Battery /\nPower Supply Module",
       "fontSize": 18,
       "fontFamily": 2,
@@ -2656,7 +2790,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 764594590,
+      "index": "b0S",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-rail5v",
@@ -2664,7 +2802,7 @@
       "x": -330.48416535912156,
       "y": 1357.6415617961939,
       "width": 200,
-      "height": 40.0,
+      "height": 40,
       "text": "5V Rail\n(Sensors + Actuators)",
       "fontSize": 16,
       "fontFamily": 2,
@@ -2689,7 +2827,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1091479362,
+      "index": "b0T",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-rail3v",
@@ -2697,7 +2839,7 @@
       "x": -30.484165359121562,
       "y": 1357.6415617961939,
       "width": 200,
-      "height": 40.0,
+      "height": 40,
       "text": "3.3V Rail\n(ESP32 Only)",
       "fontSize": 16,
       "fontFamily": 2,
@@ -2722,15 +2864,19 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 436463070,
+      "index": "b0U",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-gnd-rail",
       "type": "text",
-      "x": 269.51583464087844,
+      "x": 418.47665967599687,
       "y": 1357.6415617961939,
       "width": 200,
-      "height": 40.0,
+      "height": 40,
       "text": "Common GND\n(All Boards)",
       "fontSize": 16,
       "fontFamily": 2,
@@ -2755,7 +2901,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 65,
+      "versionNonce": 1661652958,
+      "index": "b0V",
+      "updated": 1777707851818
     },
     {
       "id": "text-for-arr-zmpt-mega",
@@ -2763,7 +2913,7 @@
       "x": -464.294691674911,
       "y": 267.64156179619386,
       "width": 19.2,
-      "height": 20.0,
+      "height": 20,
       "text": "A0",
       "fontSize": 16,
       "fontFamily": 3,
@@ -2788,7 +2938,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1250392606,
+      "index": "b0W",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-acs-mega",
@@ -2796,7 +2950,7 @@
       "x": -462.5841653591216,
       "y": 332.64156179619386,
       "width": 19.2,
-      "height": 20.0,
+      "height": 20,
       "text": "A1",
       "fontSize": 16,
       "fontFamily": 3,
@@ -2821,7 +2975,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 526073538,
+      "index": "b0X",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-dht-mega",
@@ -2829,7 +2987,7 @@
       "x": -461.86194313689936,
       "y": 397.64156179619386,
       "width": 19.2,
-      "height": 20.0,
+      "height": 20,
       "text": "D2",
       "fontSize": 16,
       "fontFamily": 3,
@@ -2854,7 +3012,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 101615198,
+      "index": "b0Y",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-ldr-mega",
@@ -2862,7 +3024,7 @@
       "x": -461.46347570394914,
       "y": 462.64156179619386,
       "width": 19.2,
-      "height": 20.0,
+      "height": 20,
       "text": "A2",
       "fontSize": 16,
       "fontFamily": 3,
@@ -2887,7 +3049,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 214570626,
+      "index": "b0Z",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-mega-relay",
@@ -2895,7 +3061,7 @@
       "x": -461.65279281010197,
       "y": 557.6415617961939,
       "width": 19.2,
-      "height": 20.0,
+      "height": 20,
       "text": "D8",
       "fontSize": 16,
       "fontFamily": 3,
@@ -2920,15 +3086,19 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 225053342,
+      "index": "b0a",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-mega-rgb",
       "type": "text",
       "x": -312.9155379081412,
       "y": 557.6415617961939,
-      "width": 48.0,
-      "height": 20.0,
+      "width": 48,
+      "height": 20,
       "text": "D9-11",
       "fontSize": 16,
       "fontFamily": 3,
@@ -2953,7 +3123,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1577580098,
+      "index": "b0b",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-mega-buzzer",
@@ -2961,7 +3135,7 @@
       "x": -466.2400975625114,
       "y": 617.6415617961939,
       "width": 28.799999999999997,
-      "height": 20.0,
+      "height": 20,
       "text": "D12",
       "fontSize": 16,
       "fontFamily": 3,
@@ -2986,7 +3160,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1598752478,
+      "index": "b0c",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-mega-lcd",
@@ -2994,7 +3172,7 @@
       "x": -303.52823315573175,
       "y": 617.6415617961939,
       "width": 28.799999999999997,
-      "height": 20.0,
+      "height": 20,
       "text": "I2C",
       "fontSize": 16,
       "fontFamily": 3,
@@ -3019,15 +3197,19 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1408491010,
+      "index": "b0d",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-mega-diode",
       "type": "text",
       "x": -118.08416535912156,
       "y": 264.8449516267023,
-      "width": 115.19999999999999,
-      "height": 20.0,
+      "width": 112.5,
+      "height": 20,
       "text": "TX1 (Pin 18)",
       "fontSize": 16,
       "fontFamily": 3,
@@ -3052,15 +3234,19 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 3,
+      "versionNonce": 595934238,
+      "index": "b0e",
+      "updated": 1777707748199
     },
     {
       "id": "text-for-arr-diode-esp",
       "type": "text",
-      "x": 212.45637518141896,
+      "x": 213.80637518141896,
       "y": 267.64156179619386,
-      "width": 115.19999999999999,
-      "height": 20.0,
+      "width": 112.5,
+      "height": 20,
       "text": "RX2 (GPIO16)",
       "fontSize": 16,
       "fontFamily": 3,
@@ -3085,7 +3271,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 4,
+      "versionNonce": 1101996418,
+      "index": "b0f",
+      "updated": 1777707755338
     },
     {
       "id": "text-for-arr-pullup-esp",
@@ -3093,7 +3283,7 @@
       "x": 213.24916797421182,
       "y": 327.64156179619386,
       "width": 115.19999999999999,
-      "height": 20.0,
+      "height": 20,
       "text": "3.3V pull-up",
       "fontSize": 16,
       "fontFamily": 3,
@@ -3118,7 +3308,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 717317982,
+      "index": "b0g",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-esp-mega",
@@ -3126,7 +3320,7 @@
       "x": -150.08416535912156,
       "y": 167.64156179619386,
       "width": 259.2,
-      "height": 20.0,
+      "height": 20,
       "text": "TX2 (GPIO17) → RX1 (Pin 19)",
       "fontSize": 16,
       "fontFamily": 3,
@@ -3151,7 +3345,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1777452418,
+      "index": "b0h",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-esp-fastapi",
@@ -3159,7 +3357,7 @@
       "x": 215.12291428689622,
       "y": 457.64156179619386,
       "width": 105.6,
-      "height": 20.0,
+      "height": 20,
       "text": "WiFi / MQTT",
       "fontSize": 16,
       "fontFamily": 3,
@@ -3184,7 +3382,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 991480734,
+      "index": "b0i",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-fastapi-pysad",
@@ -3192,7 +3394,7 @@
       "x": 296.7158346408784,
       "y": 732.6415617961939,
       "width": 105.6,
-      "height": 20.0,
+      "height": 20,
       "text": "stream data",
       "fontSize": 16,
       "fontFamily": 3,
@@ -3217,7 +3419,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 945931586,
+      "index": "b0j",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-pysad-llm",
@@ -3225,7 +3431,7 @@
       "x": 311.11583464087846,
       "y": 802.6415617961939,
       "width": 76.8,
-      "height": 20.0,
+      "height": 20,
       "text": "anomaly?",
       "fontSize": 16,
       "fontFamily": 3,
@@ -3250,7 +3456,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1266264030,
+      "index": "b0k",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-llm-rag",
@@ -3258,7 +3468,7 @@
       "x": 291.9158346408784,
       "y": 872.6415617961939,
       "width": 115.19999999999999,
-      "height": 20.0,
+      "height": 20,
       "text": "query policy",
       "fontSize": 16,
       "fontFamily": 3,
@@ -3283,7 +3493,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 3919106,
+      "index": "b0l",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-llm-fastapi",
@@ -3291,7 +3505,7 @@
       "x": 147.11583464087843,
       "y": 802.6415617961939,
       "width": 124.8,
-      "height": 20.0,
+      "height": 20,
       "text": "Shed_Load cmd",
       "fontSize": 16,
       "fontFamily": 3,
@@ -3316,15 +3530,19 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 200604702,
+      "index": "b0m",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-fastapi-dash",
       "type": "text",
       "x": 206.31583464087845,
       "y": 877.6415617961939,
-      "width": 86.39999999999999,
-      "height": 20.0,
+      "width": 84.375,
+      "height": 20,
       "text": "WebSocket",
       "fontSize": 16,
       "fontFamily": 3,
@@ -3349,7 +3567,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 3,
+      "versionNonce": 2077310402,
+      "index": "b0n",
+      "updated": 1777707771463
     },
     {
       "id": "text-for-arr-battery-5v",
@@ -3357,7 +3579,7 @@
       "x": -390.0841653591216,
       "y": 1367.6415617961939,
       "width": 19.2,
-      "height": 20.0,
+      "height": 20,
       "text": "5V",
       "fontSize": 16,
       "fontFamily": 3,
@@ -3382,7 +3604,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 41666654,
+      "index": "b0o",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-battery-3v",
@@ -3390,7 +3616,7 @@
       "x": -249.68416535912155,
       "y": 1367.6415617961939,
       "width": 38.4,
-      "height": 20.0,
+      "height": 20,
       "text": "3.3V",
       "fontSize": 16,
       "fontFamily": 3,
@@ -3415,15 +3641,19 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1246360706,
+      "index": "b0p",
+      "updated": 1777707705201
     },
     {
       "id": "text-for-arr-battery-gnd",
       "type": "text",
-      "x": -94.88416535912157,
-      "y": 1367.6415617961939,
-      "width": 28.799999999999997,
-      "height": 20.0,
+      "x": -20.282765668648267,
+      "y": 1369.1571515857954,
+      "width": 28.125,
+      "height": 20,
       "text": "GND",
       "fontSize": 16,
       "fontFamily": 3,
@@ -3448,15 +3678,19 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 4,
+      "versionNonce": 154147778,
+      "index": "b0q",
+      "updated": 1777707868389
     },
     {
       "id": "title",
       "type": "text",
-      "x": 250,
-      "y": 20,
-      "width": 1044.0,
-      "height": 75.0,
+      "x": -129.8663321837049,
+      "y": -99.41342620626364,
+      "width": 1044,
+      "height": 75,
       "text": "Agentic Smart Power Outage & Grid Health Monitoring System\nComplete Circuit Diagram",
       "fontSize": 30,
       "fontFamily": 2,
@@ -3481,13 +3715,17 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 75,
+      "versionNonce": 1629627038,
+      "index": "b0r",
+      "updated": 1777707726981
     },
     {
       "id": "zone-mega-label",
       "type": "text",
-      "x": 50,
-      "y": 115,
+      "x": 102.65473911457298,
+      "y": 86.79210404576452,
       "width": 382.8,
       "height": 27.5,
       "text": "ARDUINO MEGA 2560 DOMAIN (5V)",
@@ -3514,14 +3752,18 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 12,
+      "versionNonce": 2017004418,
+      "index": "b0s",
+      "updated": 1777707729781
     },
     {
       "id": "zone-esp-label",
       "type": "text",
       "x": 800,
       "y": 115,
-      "width": 330.0,
+      "width": 330,
       "height": 27.5,
       "text": "ESP32 DOMAIN (3.3V Logic)",
       "fontSize": 22,
@@ -3547,7 +3789,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 2106866690,
+      "index": "b0t",
+      "updated": 1777707705201
     },
     {
       "id": "zone-backend-label",
@@ -3580,13 +3826,17 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 31391006,
+      "index": "b0u",
+      "updated": 1777707705201
     },
     {
       "id": "zone-power-label",
       "type": "text",
-      "x": 50,
-      "y": 1355,
+      "x": 179.90769625155679,
+      "y": 1343.7413329915316,
       "width": 224.4,
       "height": 27.5,
       "text": "POWER SUPPLY RAIL",
@@ -3610,10 +3860,19 @@
       "groupIds": [],
       "frameId": null,
       "roundness": null,
-      "boundElements": [],
+      "boundElements": [
+        {
+          "id": "arr-battery-gnd",
+          "type": "arrow"
+        }
+      ],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 84,
+      "versionNonce": 1776579906,
+      "index": "b0v",
+      "updated": 1777707863045
     },
     {
       "id": "csv-note",
@@ -3621,7 +3880,7 @@
       "x": 520,
       "y": 180,
       "width": 201.6,
-      "height": 35.0,
+      "height": 35,
       "text": "Sends CSV packet\n\"V, I, T, H\" every 100ms",
       "fontSize": 14,
       "fontFamily": 3,
@@ -3646,15 +3905,19 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 226339166,
+      "index": "b0w",
+      "updated": 1777707705201
     },
     {
       "id": "sensors-label",
       "type": "text",
-      "x": 60,
-      "y": 310,
-      "width": 288.0,
-      "height": 25.0,
+      "x": -27.37264309218756,
+      "y": 273.49218199434415,
+      "width": 288,
+      "height": 25,
       "text": "SENSORS (Inputs to Mega)",
       "fontSize": 20,
       "fontFamily": 2,
@@ -3676,10 +3939,19 @@
       "groupIds": [],
       "frameId": null,
       "roundness": null,
-      "boundElements": [],
+      "boundElements": [
+        {
+          "id": "arr-diode-esp",
+          "type": "arrow"
+        }
+      ],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 119,
+      "versionNonce": 675251358,
+      "index": "b0x",
+      "updated": 1777707760309
     },
     {
       "id": "zmpt-pin",
@@ -3712,7 +3984,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1090309534,
+      "index": "b0y",
+      "updated": 1777707705201
     },
     {
       "id": "acs712-pin",
@@ -3745,7 +4021,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1949754178,
+      "index": "b0z",
+      "updated": 1777707705201
     },
     {
       "id": "dht11-pin",
@@ -3778,14 +4058,18 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 965568990,
+      "index": "b10",
+      "updated": 1777707705201
     },
     {
       "id": "ldr-pin",
       "type": "text",
-      "x": 330,
-      "y": 760,
-      "width": 117.6,
+      "x": 300.46558543362664,
+      "y": 782.1508109247799,
+      "width": 114.84375,
       "height": 52.5,
       "text": "Leg1 → 5V\nLeg2 → A2\n  + 10kΩ → GND",
       "fontSize": 14,
@@ -3811,15 +4095,19 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 98,
+      "versionNonce": 76859806,
+      "index": "b11",
+      "updated": 1777707836394
     },
     {
       "id": "actuators-label",
       "type": "text",
-      "x": 60,
-      "y": 890,
-      "width": 468.0,
-      "height": 25.0,
+      "x": 87.89361375713031,
+      "y": 980.6542447106734,
+      "width": 468,
+      "height": 25,
       "text": "ACTUATORS & DISPLAY (Outputs from Mega)",
       "fontSize": 20,
       "fontFamily": 2,
@@ -3844,15 +4132,19 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 56,
+      "versionNonce": 1236275970,
+      "index": "b12",
+      "updated": 1777707801995
     },
     {
       "id": "link-label",
       "type": "text",
       "x": 810,
       "y": 310,
-      "width": 276.0,
-      "height": 25.0,
+      "width": 276,
+      "height": 25,
       "text": "INTER-BOARD SERIAL LINK",
       "fontSize": 20,
       "fontFamily": 2,
@@ -3877,7 +4169,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 446986946,
+      "index": "b13",
+      "updated": 1777707705201
     },
     {
       "id": "tx-detail",
@@ -3885,7 +4181,7 @@
       "x": 1090,
       "y": 350,
       "width": 260.4,
-      "height": 105.0,
+      "height": 105,
       "text": "TX Path (Mega → ESP32):\n\nMega Pin 18 (TX1)\n  → Cathode of 1N4148\n  → Anode → ESP32 GPIO 16 (RX2)\n  + 10kΩ pull-up to 3.3V",
       "fontSize": 14,
       "fontFamily": 3,
@@ -3910,14 +4206,18 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 738658910,
+      "index": "b14",
+      "updated": 1777707705201
     },
     {
       "id": "rx-detail",
       "type": "text",
       "x": 1090,
       "y": 490,
-      "width": 294.0,
+      "width": 294,
       "height": 87.5,
       "text": "RX Path (ESP32 → Mega):\n\nESP32 GPIO 17 (TX2)\n  → Mega Pin 19 (RX1)\n  (Direct — 3.3V safe for 5V input)",
       "fontSize": 14,
@@ -3943,7 +4243,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1133236866,
+      "index": "b15",
+      "updated": 1777707705201
     },
     {
       "id": "gnd-note",
@@ -3976,7 +4280,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1773276830,
+      "index": "b16",
+      "updated": 1777707705201
     },
     {
       "id": "legend-title",
@@ -4009,7 +4317,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1295135298,
+      "index": "b17",
+      "updated": 1777707705201
     },
     {
       "id": "legend-green",
@@ -4017,7 +4329,7 @@
       "x": 60,
       "y": 1570,
       "width": 547.1999999999999,
-      "height": 20.0,
+      "height": 20,
       "text": "━━  Green solid: Sensor data path (analog/digital inputs)",
       "fontSize": 16,
       "fontFamily": 2,
@@ -4042,7 +4354,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 2079492830,
+      "index": "b18",
+      "updated": 1777707705201
     },
     {
       "id": "legend-orange",
@@ -4050,7 +4366,7 @@
       "x": 60,
       "y": 1600,
       "width": 547.1999999999999,
-      "height": 20.0,
+      "height": 20,
       "text": "━━  Orange solid: Actuator control path (digital outputs)",
       "fontSize": 16,
       "fontFamily": 2,
@@ -4075,7 +4391,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1517722114,
+      "index": "b19",
+      "updated": 1777707705201
     },
     {
       "id": "legend-red",
@@ -4083,7 +4403,7 @@
       "x": 60,
       "y": 1630,
       "width": 614.4,
-      "height": 20.0,
+      "height": 20,
       "text": "- -  Red dashed: Serial TX path (level-shifted via 1N4148 diode)",
       "fontSize": 16,
       "fontFamily": 2,
@@ -4108,7 +4428,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 559513374,
+      "index": "b1A",
+      "updated": 1777707705201
     },
     {
       "id": "legend-purple",
@@ -4116,7 +4440,7 @@
       "x": 60,
       "y": 1660,
       "width": 566.4,
-      "height": 20.0,
+      "height": 20,
       "text": "- -  Purple dashed: Serial RX path (direct 3.3V → 5V, safe)",
       "fontSize": 16,
       "fontFamily": 2,
@@ -4141,15 +4465,19 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1515719106,
+      "index": "b1B",
+      "updated": 1777707705201
     },
     {
       "id": "legend-gray",
       "type": "text",
       "x": 60,
       "y": 1690,
-      "width": 432.0,
-      "height": 20.0,
+      "width": 432,
+      "height": 20,
       "text": "···  Gray dotted: Pull-up resistor connection",
       "fontSize": 16,
       "fontFamily": 2,
@@ -4174,7 +4502,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 509078366,
+      "index": "b1C",
+      "updated": 1777707705201
     },
     {
       "id": "legend-blue",
@@ -4182,7 +4514,7 @@
       "x": 60,
       "y": 1720,
       "width": 441.59999999999997,
-      "height": 20.0,
+      "height": 20,
       "text": "━━  Blue solid: WebSocket / visualization data",
       "fontSize": 16,
       "fontFamily": 2,
@@ -4207,7 +4539,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 66421122,
+      "index": "b1D",
+      "updated": 1777707705201
     },
     {
       "id": "legend-cyan",
@@ -4215,7 +4551,7 @@
       "x": 60,
       "y": 1750,
       "width": 556.8,
-      "height": 20.0,
+      "height": 20,
       "text": "━━  Cyan solid: AI pipeline (stream → anomaly → LLM → RAG)",
       "fontSize": 16,
       "fontFamily": 2,
@@ -4240,7 +4576,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 20893598,
+      "index": "b1E",
+      "updated": 1777707705201
     },
     {
       "id": "demo-label",
@@ -4273,14 +4613,18 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1385038146,
+      "index": "b1F",
+      "updated": 1777707705201
     },
     {
       "id": "demo-text",
       "type": "text",
       "x": 710,
       "y": 1590,
-      "width": 576.0,
+      "width": 576,
       "height": 131.25,
       "text": "1. INPUT:  ACS712 detects high current + DHT11 detects high temp\n2. MEGA:   Sends CSV packet \"230.5, 4.8, 42, 85\" via Serial\n3. ESP32:  Forwards to FastAPI via WiFi / MQTT\n4. PySAD:  Flags anomaly → LLM reasons: \"Transformer stress\"\n5. RAG:    LLM queries ASHRAE load-shedding policy\n6. ACTION: Shed_Load command → ESP32 → Mega\n7. MEGA:   Trips Relay (D8), flashes RGB LED Red, Buzzer 2s",
       "fontSize": 15,
@@ -4306,7 +4650,11 @@
       "boundElements": [],
       "isDeleted": false,
       "link": null,
-      "locked": false
+      "locked": false,
+      "version": 2,
+      "versionNonce": 1715416030,
+      "index": "b1G",
+      "updated": 1777707705201
     }
   ],
   "appState": {
