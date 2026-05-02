@@ -1,651 +1,413 @@
 #!/usr/bin/env python3
-"""
-Fix Excalidraw circuit diagram by adding all missing text elements.
+"""Regenerate circuit-diagram.excalidraw with a clean, spacious layout."""
+import json, random
 
-The MCP server exported the file with `label` fields on rectangles/arrows,
-but Excalidraw needs separate bound text elements with proper `containerId`
-and the parent's `boundElements` array referencing them.
+def seed():
+    return random.randint(1, 2**31)
 
-This script:
-1. Reads the existing .excalidraw JSON
-2. Adds boundElements entries to rectangles and arrows that need labels
-3. Creates bound text elements for those rectangles and arrows
-4. Creates free-standing text elements
-5. Writes the fixed file back
-"""
-
-import json
-import math
-import random
-
-INPUT_FILE = "/home/nate/code/final_year_project/circuit-diagram.excalidraw"
-OUTPUT_FILE = INPUT_FILE  # overwrite in place
-
-
-def make_seed():
-    return random.randint(100000000, 2000000000)
-
-
-def make_bound_text(
-    parent_id,
-    parent_x,
-    parent_y,
-    parent_width,
-    parent_height,
-    text,
-    font_size,
-    font_family=2,
-    stroke_color="#1e1e1e",
-):
-    """Create a bound text element for a rectangle or arrow."""
-    text_id = f"text-for-{parent_id}"
-    num_lines = text.count("\n") + 1
-    line_height = 1.25
-    text_height = num_lines * font_size * line_height
-
-    # For rectangles, center the text inside the parent
-    # For arrows, position near the midpoint (handled by caller adjusting x/y)
-    text_x = parent_x + 10
-    text_y = parent_y + (parent_height - text_height) / 2
-    text_width = parent_width - 20
-
-    return {
-        "id": text_id,
-        "type": "text",
-        "x": text_x,
-        "y": text_y,
-        "width": text_width,
-        "height": text_height,
-        "text": text,
-        "fontSize": font_size,
-        "fontFamily": font_family,
-        "textAlign": "center",
-        "verticalAlign": "middle",
-        "containerId": parent_id,
-        "originalText": text,
-        "autoResize": True,
-        "lineHeight": line_height,
-        "strokeColor": stroke_color,
-        "backgroundColor": "transparent",
+def base(id, typ, x, y, **kw):
+    el = {
+        "id": id, "type": typ, "x": x, "y": y,
+        "width": kw.get("width", 100), "height": kw.get("height", 50),
+        "strokeColor": kw.get("strokeColor", "#1e1e1e"),
+        "backgroundColor": kw.get("backgroundColor", "transparent"),
         "fillStyle": "solid",
-        "strokeWidth": 2,
-        "strokeStyle": "solid",
-        "roughness": 1,
-        "opacity": 100,
-        "angle": 0,
-        "seed": make_seed(),
-        "groupIds": [],
-        "frameId": None,
-        "roundness": None,
-        "boundElements": [],
-        "isDeleted": False,
-        "link": None,
-        "locked": False,
+        "strokeWidth": kw.get("strokeWidth", 2),
+        "strokeStyle": kw.get("strokeStyle", "solid"),
+        "roughness": kw.get("roughness", 1),
+        "opacity": kw.get("opacity", 100),
+        "angle": 0, "seed": seed(),
+        "groupIds": [], "frameId": None, "roundness": None,
+        "boundElements": kw.get("boundElements", []),
+        "isDeleted": False, "link": None, "locked": False,
     }
+    return el
 
+def rect(id, x, y, w, h, bg, stroke, bound_text_id=None, **kw):
+    el = base(id, "rectangle", x, y, width=w, height=h,
+              backgroundColor=bg, strokeColor=stroke, **kw)
+    if bound_text_id:
+        el["boundElements"] = [{"id": bound_text_id, "type": "text"}]
+    return el
 
-def make_arrow_bound_text(
-    arrow_id,
-    arrow_x,
-    arrow_y,
-    arrow_points,
-    text,
-    font_size=16,
-    font_family=3,
-    stroke_color="#1e1e1e",
-):
-    """Create a bound text element for an arrow, positioned at its midpoint."""
-    text_id = f"text-for-{arrow_id}"
-    num_lines = text.count("\n") + 1
-    line_height = 1.25
-    text_height = num_lines * font_size * line_height
-    # Estimate width based on text length
-    text_width = max(len(line) for line in text.split("\n")) * font_size * 0.6
+def text_free(id, x, y, txt, fontSize=16, fontFamily=2, color="#1e1e1e"):
+    lines = txt.split("\n")
+    w = max(len(l) for l in lines) * fontSize * 0.62
+    h = len(lines) * fontSize * 1.25
+    el = base(id, "text", x, y, width=w, height=h, strokeColor=color)
+    el.update({"text": txt, "originalText": txt, "fontSize": fontSize,
+               "fontFamily": fontFamily, "textAlign": "left",
+               "verticalAlign": "top", "containerId": None,
+               "autoResize": True, "lineHeight": 1.25})
+    return el
 
-    # Calculate midpoint of the arrow
-    if len(arrow_points) >= 2:
-        p0 = arrow_points[0]
-        p1 = arrow_points[-1]
-        mid_x = arrow_x + (p0[0] + p1[0]) / 2
-        mid_y = arrow_y + (p0[1] + p1[1]) / 2
-    else:
-        mid_x = arrow_x
-        mid_y = arrow_y
+def text_bound(parent_id, x, y, w, h, txt, fontSize=18, fontFamily=2, color="#1e1e1e"):
+    tid = f"text-for-{parent_id}"
+    el = base(tid, "text", x, y, width=w, height=h, strokeColor=color)
+    el.update({"text": txt, "originalText": txt, "fontSize": fontSize,
+               "fontFamily": fontFamily, "textAlign": "center",
+               "verticalAlign": "middle", "containerId": parent_id,
+               "autoResize": True, "lineHeight": 1.25})
+    return el
 
-    text_x = mid_x - text_width / 2
-    text_y = mid_y - text_height / 2
+def arrow(id, x, y, points, color="#1e1e1e", sw=2, style="solid",
+          start_id=None, end_id=None, bound_text_id=None):
+    el = base(id, "arrow", x, y, strokeColor=color, strokeWidth=sw, strokeStyle=style)
+    el["points"] = points
+    el["startArrowhead"] = None
+    el["endArrowhead"] = "arrow"
+    el["roundness"] = {"type": 2}
+    if start_id:
+        el["startBinding"] = {"elementId": start_id, "focus": 0, "gap": 5, "fixedPoint": None}
+    if end_id:
+        el["endBinding"] = {"elementId": end_id, "focus": 0, "gap": 5, "fixedPoint": None}
+    if bound_text_id:
+        el["boundElements"] = [{"id": bound_text_id, "type": "text"}]
+    return el
 
-    return {
-        "id": text_id,
-        "type": "text",
-        "x": text_x,
-        "y": text_y,
-        "width": text_width,
-        "height": text_height,
-        "text": text,
-        "fontSize": font_size,
-        "fontFamily": font_family,
-        "textAlign": "center",
-        "verticalAlign": "middle",
-        "containerId": arrow_id,
-        "originalText": text,
-        "autoResize": True,
-        "lineHeight": line_height,
-        "strokeColor": stroke_color,
-        "backgroundColor": "transparent",
-        "fillStyle": "solid",
-        "strokeWidth": 2,
-        "strokeStyle": "solid",
-        "roughness": 1,
-        "opacity": 100,
-        "angle": 0,
-        "seed": make_seed(),
-        "groupIds": [],
-        "frameId": None,
-        "roundness": None,
-        "boundElements": [],
-        "isDeleted": False,
-        "link": None,
-        "locked": False,
-    }
+elements = []
 
+# ========== TITLE ==========
+elements.append(text_free("title", 280, 20,
+    "Agentic Smart Power Outage & Grid Health Monitoring System\nComplete Circuit Diagram",
+    fontSize=30, fontFamily=2))
 
-def make_free_text(
-    text_id,
-    x,
-    y,
-    text,
-    font_size,
-    font_family=2,
-    stroke_color="#1e1e1e",
-):
-    """Create a free-standing text element (not bound to any container)."""
-    num_lines = text.count("\n") + 1
-    line_height = 1.25
-    text_height = num_lines * font_size * line_height
-    text_width = max(len(line) for line in text.split("\n")) * font_size * 0.6
+# ========== ZONE BACKGROUNDS ==========
+elements.append(rect("zone-mega", 30, 100, 750, 1380, "#a5d8ff", "#1971c2", opacity=20, strokeWidth=2))
+elements.append(text_free("zone-mega-label", 50, 115,
+    "ARDUINO MEGA 2560 DOMAIN (5V)", fontSize=22, fontFamily=2, color="#1971c2"))
 
-    return {
-        "id": text_id,
-        "type": "text",
-        "x": x,
-        "y": y,
-        "width": text_width,
-        "height": text_height,
-        "text": text,
-        "fontSize": font_size,
-        "fontFamily": font_family,
-        "textAlign": "left",
-        "verticalAlign": "top",
-        "containerId": None,
-        "originalText": text,
-        "autoResize": True,
-        "lineHeight": line_height,
-        "strokeColor": stroke_color,
-        "backgroundColor": "transparent",
-        "fillStyle": "solid",
-        "strokeWidth": 2,
-        "strokeStyle": "solid",
-        "roughness": 1,
-        "opacity": 100,
-        "angle": 0,
-        "seed": make_seed(),
-        "groupIds": [],
-        "frameId": None,
-        "roundness": None,
-        "boundElements": [],
-        "isDeleted": False,
-        "link": None,
-        "locked": False,
-    }
+elements.append(rect("zone-esp", 900, 100, 700, 620, "#eebefa", "#9c36b5", opacity=20, strokeWidth=2))
+elements.append(text_free("zone-esp-label", 920, 115,
+    "ESP32 DOMAIN (3.3V Logic)", fontSize=22, fontFamily=2, color="#9c36b5"))
 
+elements.append(rect("zone-backend", 900, 800, 700, 560, "#ffd8a8", "#e8590c", opacity=20, strokeWidth=2))
+elements.append(text_free("zone-backend-label", 920, 815,
+    "CLOUD / BACKEND (Software Stack)", fontSize=22, fontFamily=2, color="#e8590c"))
 
-def main():
-    # Read the existing file
-    with open(INPUT_FILE, "r") as f:
-        data = json.load(f)
+elements.append(rect("zone-power", 30, 1550, 1570, 150, "#ffc9c9", "#e03131", opacity=20, strokeWidth=2))
+elements.append(text_free("zone-power-label", 50, 1565,
+    "POWER SUPPLY RAIL", fontSize=22, fontFamily=2, color="#e03131"))
 
-    elements = data["elements"]
+# ========== MAIN BOARDS ==========
+elements.append(rect("mega", 220, 180, 340, 120, "#a5d8ff", "#1971c2",
+                      bound_text_id="text-for-mega", strokeWidth=3))
+elements.append(text_bound("mega", 230, 195, 320, 90,
+    "Arduino Mega 2560\n(5V Logic)", fontSize=24, color="#1971c2"))
 
-    # Build a lookup of existing elements by ID
-    elem_by_id = {}
-    for elem in elements:
-        elem_by_id[elem["id"]] = elem
+elements.append(text_free("csv-note", 580, 200,
+    "Sends CSV packet\n\"V, I, T, H\" every 100ms", fontSize=14, fontFamily=3, color="#868e96"))
 
-    # ============================================================
-    # RECTANGLE BOUND TEXT DEFINITIONS
-    # ============================================================
-    rect_labels = {
-        "mega": {"text": "Arduino Mega 2560\n(5V Logic)", "fontSize": 22},
-        "esp32": {"text": "ESP32 DevKit\n(3.3V Logic / WiFi)", "fontSize": 22},
-        "zmpt": {"text": "ZMPT101B\nVoltage Sensor", "fontSize": 18},
-        "acs712": {"text": "ACS712\nCurrent Sensor", "fontSize": 18},
-        "dht11": {"text": "DHT11\nTemp & Humidity", "fontSize": 18},
-        "ldr": {"text": "LDR (Photoresistor)\nLight Level Sensor", "fontSize": 18},
-        "relay": {"text": "1-Channel Relay\nSignal → D8", "fontSize": 18},
-        "rgb-led": {
-            "text": "RGB LED (w/ resistors)\nR→D9  G→D10  B→D11",
-            "fontSize": 16,
-        },
-        "buzzer": {"text": "Active Buzzer\nVCC → D12, GND", "fontSize": 18},
-        "lcd": {"text": "LCD 1602 (I2C)\nSDA→20  SCL→21", "fontSize": 18},
-        "diode": {
-            "text": "1N4148 Diode\n(Level Shifter 5V→3.3V)",
-            "fontSize": 16,
-        },
-        "pullup": {
-            "text": "10kΩ Pull-up Resistor\nGPIO16 → 3.3V",
-            "fontSize": 16,
-        },
-        "fastapi": {
-            "text": "FastAPI Server\n(Intelligence Layer)",
-            "fontSize": 18,
-        },
-        "pysad": {"text": "PySAD\nAnomaly Detection", "fontSize": 18},
-        "llm": {"text": "LLM Agent\n(GPT-4o / Llama)", "fontSize": 18},
-        "rag": {
-            "text": "RAG Knowledge Base\n(Grid Codes / ASHRAE)",
-            "fontSize": 16,
-        },
-        "dashboard": {
-            "text": "React Dashboard\n(Live Visualization)",
-            "fontSize": 18,
-        },
-        "battery": {
-            "text": "9V Battery /\nPower Supply Module",
-            "fontSize": 18,
-        },
-        "rail5v": {"text": "5V Rail\n(Sensors + Actuators)", "fontSize": 16},
-        "rail3v": {"text": "3.3V Rail\n(ESP32 Only)", "fontSize": 16},
-        "gnd-rail": {"text": "Common GND\n(All Boards)", "fontSize": 16},
-    }
+elements.append(rect("esp32", 1050, 180, 340, 120, "#eebefa", "#9c36b5",
+                      bound_text_id="text-for-esp32", strokeWidth=3))
+elements.append(text_bound("esp32", 1060, 195, 320, 90,
+    "ESP32 DevKit\n(3.3V Logic / WiFi)", fontSize=24, color="#9c36b5"))
 
-    # Zone rectangles that should NOT get bound text
-    zone_ids = {"zone-mega", "zone-esp", "zone-backend", "zone-power", "demo-box"}
+# ========== SENSORS ==========
+elements.append(text_free("sensors-label", 60, 350,
+    "SENSORS (Inputs to Mega)", fontSize=22, fontFamily=2, color="#2f9e44"))
 
-    # ============================================================
-    # ARROW BOUND TEXT DEFINITIONS
-    # ============================================================
-    arrow_labels = {
-        "arr-zmpt-mega": "A0",
-        "arr-acs-mega": "A1",
-        "arr-dht-mega": "D2",
-        "arr-ldr-mega": "A2",
-        "arr-mega-relay": "D8",
-        "arr-mega-rgb": "D9-11",
-        "arr-mega-buzzer": "D12",
-        "arr-mega-lcd": "I2C",
-        "arr-mega-diode": "TX1 (Pin 18)",
-        "arr-diode-esp": "RX2 (GPIO16)",
-        "arr-pullup-esp": "3.3V pull-up",
-        "arr-esp-mega": "TX2 (GPIO17) → RX1 (Pin 19)",
-        "arr-esp-fastapi": "WiFi / MQTT",
-        "arr-fastapi-pysad": "stream data",
-        "arr-pysad-llm": "anomaly?",
-        "arr-llm-rag": "query policy",
-        "arr-llm-fastapi": "Shed_Load cmd",
-        "arr-fastapi-dash": "WebSocket",
-        "arr-battery-5v": "5V",
-        "arr-battery-3v": "3.3V",
-        "arr-battery-gnd": "GND",
-    }
+# ZMPT y=400
+elements.append(rect("zmpt", 70, 400, 280, 100, "#b2f2bb", "#2f9e44",
+                      bound_text_id="text-for-zmpt"))
+elements.append(text_bound("zmpt", 80, 415, 260, 70,
+    "ZMPT101B\nVoltage Sensor", fontSize=20, color="#2f9e44"))
+elements.append(text_free("zmpt-pin", 380, 415,
+    "VCC → 5V\nGND → GND\nOut → A0", fontSize=15, fontFamily=3, color="#2f9e44"))
 
-    # ============================================================
-    # FREE-STANDING TEXT DEFINITIONS
-    # ============================================================
-    free_texts = [
-        {
-            "id": "title",
-            "x": 250,
-            "y": 20,
-            "fontSize": 30,
-            "fontFamily": 2,
-            "strokeColor": "#1e1e1e",
-            "text": "Agentic Smart Power Outage & Grid Health Monitoring System\nComplete Circuit Diagram",
-        },
-        {
-            "id": "zone-mega-label",
-            "x": 50,
-            "y": 115,
-            "fontSize": 22,
-            "fontFamily": 2,
-            "strokeColor": "#1971c2",
-            "text": "ARDUINO MEGA 2560 DOMAIN (5V)",
-        },
-        {
-            "id": "zone-esp-label",
-            "x": 800,
-            "y": 115,
-            "fontSize": 22,
-            "fontFamily": 2,
-            "strokeColor": "#9c36b5",
-            "text": "ESP32 DOMAIN (3.3V Logic)",
-        },
-        {
-            "id": "zone-backend-label",
-            "x": 800,
-            "y": 695,
-            "fontSize": 22,
-            "fontFamily": 2,
-            "strokeColor": "#e8590c",
-            "text": "CLOUD / BACKEND (Software Stack)",
-        },
-        {
-            "id": "zone-power-label",
-            "x": 50,
-            "y": 1355,
-            "fontSize": 22,
-            "fontFamily": 2,
-            "strokeColor": "#e03131",
-            "text": "POWER SUPPLY RAIL",
-        },
-        {
-            "id": "csv-note",
-            "x": 520,
-            "y": 180,
-            "fontSize": 14,
-            "fontFamily": 3,
-            "strokeColor": "#868e96",
-            "text": 'Sends CSV packet\n"V, I, T, H" every 100ms',
-        },
-        {
-            "id": "sensors-label",
-            "x": 60,
-            "y": 310,
-            "fontSize": 20,
-            "fontFamily": 2,
-            "strokeColor": "#2f9e44",
-            "text": "SENSORS (Inputs to Mega)",
-        },
-        {
-            "id": "zmpt-pin",
-            "x": 330,
-            "y": 370,
-            "fontSize": 14,
-            "fontFamily": 3,
-            "strokeColor": "#2f9e44",
-            "text": "VCC → 5V\nGND → GND\nOut → A0",
-        },
-        {
-            "id": "acs712-pin",
-            "x": 330,
-            "y": 500,
-            "fontSize": 14,
-            "fontFamily": 3,
-            "strokeColor": "#2f9e44",
-            "text": "VCC → 5V\nGND → GND\nOut → A1",
-        },
-        {
-            "id": "dht11-pin",
-            "x": 330,
-            "y": 630,
-            "fontSize": 14,
-            "fontFamily": 3,
-            "strokeColor": "#2f9e44",
-            "text": "VCC → 5V\nGND → GND\nData → D2",
-        },
-        {
-            "id": "ldr-pin",
-            "x": 330,
-            "y": 760,
-            "fontSize": 14,
-            "fontFamily": 3,
-            "strokeColor": "#2f9e44",
-            "text": "Leg1 → 5V\nLeg2 → A2\n  + 10kΩ → GND",
-        },
-        {
-            "id": "actuators-label",
-            "x": 60,
-            "y": 890,
-            "fontSize": 20,
-            "fontFamily": 2,
-            "strokeColor": "#e8590c",
-            "text": "ACTUATORS & DISPLAY (Outputs from Mega)",
-        },
-        {
-            "id": "link-label",
-            "x": 810,
-            "y": 310,
-            "fontSize": 20,
-            "fontFamily": 2,
-            "strokeColor": "#e03131",
-            "text": "INTER-BOARD SERIAL LINK",
-        },
-        {
-            "id": "tx-detail",
-            "x": 1090,
-            "y": 350,
-            "fontSize": 14,
-            "fontFamily": 3,
-            "strokeColor": "#e03131",
-            "text": "TX Path (Mega → ESP32):\n\nMega Pin 18 (TX1)\n  → Cathode of 1N4148\n  → Anode → ESP32 GPIO 16 (RX2)\n  + 10kΩ pull-up to 3.3V",
-        },
-        {
-            "id": "rx-detail",
-            "x": 1090,
-            "y": 490,
-            "fontSize": 14,
-            "fontFamily": 3,
-            "strokeColor": "#9c36b5",
-            "text": "RX Path (ESP32 → Mega):\n\nESP32 GPIO 17 (TX2)\n  → Mega Pin 19 (RX1)\n  (Direct — 3.3V safe for 5V input)",
-        },
-        {
-            "id": "gnd-note",
-            "x": 1090,
-            "y": 590,
-            "fontSize": 14,
-            "fontFamily": 3,
-            "strokeColor": "#e03131",
-            "text": "Common GND:\nMega GND ↔ ESP32 GND\n(Required for signal reference)",
-        },
-        {
-            "id": "legend-title",
-            "x": 60,
-            "y": 1530,
-            "fontSize": 22,
-            "fontFamily": 2,
-            "strokeColor": "#1e1e1e",
-            "text": "LEGEND",
-        },
-        {
-            "id": "legend-green",
-            "x": 60,
-            "y": 1570,
-            "fontSize": 16,
-            "fontFamily": 2,
-            "strokeColor": "#2f9e44",
-            "text": "━━  Green solid: Sensor data path (analog/digital inputs)",
-        },
-        {
-            "id": "legend-orange",
-            "x": 60,
-            "y": 1600,
-            "fontSize": 16,
-            "fontFamily": 2,
-            "strokeColor": "#e8590c",
-            "text": "━━  Orange solid: Actuator control path (digital outputs)",
-        },
-        {
-            "id": "legend-red",
-            "x": 60,
-            "y": 1630,
-            "fontSize": 16,
-            "fontFamily": 2,
-            "strokeColor": "#e03131",
-            "text": "- -  Red dashed: Serial TX path (level-shifted via 1N4148 diode)",
-        },
-        {
-            "id": "legend-purple",
-            "x": 60,
-            "y": 1660,
-            "fontSize": 16,
-            "fontFamily": 2,
-            "strokeColor": "#9c36b5",
-            "text": "- -  Purple dashed: Serial RX path (direct 3.3V → 5V, safe)",
-        },
-        {
-            "id": "legend-gray",
-            "x": 60,
-            "y": 1690,
-            "fontSize": 16,
-            "fontFamily": 2,
-            "strokeColor": "#868e96",
-            "text": "···  Gray dotted: Pull-up resistor connection",
-        },
-        {
-            "id": "legend-blue",
-            "x": 60,
-            "y": 1720,
-            "fontSize": 16,
-            "fontFamily": 2,
-            "strokeColor": "#1971c2",
-            "text": "━━  Blue solid: WebSocket / visualization data",
-        },
-        {
-            "id": "legend-cyan",
-            "x": 60,
-            "y": 1750,
-            "fontSize": 16,
-            "fontFamily": 2,
-            "strokeColor": "#0c8599",
-            "text": "━━  Cyan solid: AI pipeline (stream → anomaly → LLM → RAG)",
-        },
-        {
-            "id": "demo-label",
-            "x": 710,
-            "y": 1545,
-            "fontSize": 22,
-            "fontFamily": 2,
-            "strokeColor": "#e03131",
-            "text": "DEMO SCENARIO (Agent Logic)",
-        },
-        {
-            "id": "demo-text",
-            "x": 710,
-            "y": 1590,
-            "fontSize": 15,
-            "fontFamily": 3,
-            "strokeColor": "#1e1e1e",
-            "text": '1. INPUT:  ACS712 detects high current + DHT11 detects high temp\n2. MEGA:   Sends CSV packet "230.5, 4.8, 42, 85" via Serial\n3. ESP32:  Forwards to FastAPI via WiFi / MQTT\n4. PySAD:  Flags anomaly → LLM reasons: "Transformer stress"\n5. RAG:    LLM queries ASHRAE load-shedding policy\n6. ACTION: Shed_Load command → ESP32 → Mega\n7. MEGA:   Trips Relay (D8), flashes RGB LED Red, Buzzer 2s',
-        },
-    ]
+# ACS712 y=550
+elements.append(rect("acs712", 70, 550, 280, 100, "#b2f2bb", "#2f9e44",
+                      bound_text_id="text-for-acs712"))
+elements.append(text_bound("acs712", 80, 565, 260, 70,
+    "ACS712\nCurrent Sensor", fontSize=20, color="#2f9e44"))
+elements.append(text_free("acs712-pin", 380, 565,
+    "VCC → 5V\nGND → GND\nOut → A1", fontSize=15, fontFamily=3, color="#2f9e44"))
 
-    # ============================================================
-    # STEP 1: Process rectangle bound text
-    # ============================================================
-    new_text_elements = []
+# DHT11 y=700
+elements.append(rect("dht11", 70, 700, 280, 100, "#b2f2bb", "#2f9e44",
+                      bound_text_id="text-for-dht11"))
+elements.append(text_bound("dht11", 80, 715, 260, 70,
+    "DHT11\nTemp & Humidity", fontSize=20, color="#2f9e44"))
+elements.append(text_free("dht11-pin", 380, 715,
+    "VCC → 5V\nGND → GND\nData → D2", fontSize=15, fontFamily=3, color="#2f9e44"))
 
-    for rect_id, label_info in rect_labels.items():
-        if rect_id not in elem_by_id:
-            print(f"WARNING: Rectangle '{rect_id}' not found in file, skipping")
-            continue
+# LDR y=850
+elements.append(rect("ldr", 70, 850, 280, 100, "#b2f2bb", "#2f9e44",
+                      bound_text_id="text-for-ldr"))
+elements.append(text_bound("ldr", 80, 865, 260, 70,
+    "LDR (Photoresistor)\nLight Level Sensor", fontSize=20, color="#2f9e44"))
+elements.append(text_free("ldr-pin", 380, 865,
+    "Leg1 → 5V\nLeg2 → A2\n  + 10kΩ → GND", fontSize=15, fontFamily=3, color="#2f9e44"))
 
-        rect = elem_by_id[rect_id]
-        text_id = f"text-for-{rect_id}"
+# ========== ACTUATORS ==========
+elements.append(text_free("actuators-label", 60, 1010,
+    "ACTUATORS & DISPLAY (Outputs from Mega)", fontSize=22, fontFamily=2, color="#e8590c"))
 
-        # Add boundElements to the rectangle
-        rect["boundElements"] = [{"id": text_id, "type": "text"}]
+elements.append(rect("relay", 70, 1060, 280, 100, "#ffd8a8", "#e8590c",
+                      bound_text_id="text-for-relay"))
+elements.append(text_bound("relay", 80, 1075, 260, 70,
+    "1-Channel Relay\nSignal → D8", fontSize=20, color="#e8590c"))
 
-        # Remove the non-standard 'label' field if present
-        if "label" in rect:
-            del rect["label"]
+elements.append(rect("rgb-led", 430, 1060, 300, 100, "#ffd8a8", "#e8590c",
+                      bound_text_id="text-for-rgb-led"))
+elements.append(text_bound("rgb-led", 440, 1075, 280, 70,
+    "RGB LED (w/ resistors)\nR→D9  G→D10  B→D11", fontSize=18, color="#e8590c"))
 
-        # Create the bound text element
-        text_elem = make_bound_text(
-            parent_id=rect_id,
-            parent_x=rect["x"],
-            parent_y=rect["y"],
-            parent_width=rect["width"],
-            parent_height=rect["height"],
-            text=label_info["text"],
-            font_size=label_info["fontSize"],
-            font_family=rect.get("fontFamily", 2),
-            stroke_color="#1e1e1e",
-        )
-        new_text_elements.append(text_elem)
+elements.append(rect("buzzer", 70, 1210, 280, 100, "#ffd8a8", "#e8590c",
+                      bound_text_id="text-for-buzzer"))
+elements.append(text_bound("buzzer", 80, 1225, 260, 70,
+    "Active Buzzer\nVCC → D12, GND", fontSize=20, color="#e8590c"))
 
-    # ============================================================
-    # STEP 2: Process arrow bound text
-    # ============================================================
-    for arrow_id, label_text in arrow_labels.items():
-        if arrow_id not in elem_by_id:
-            print(f"WARNING: Arrow '{arrow_id}' not found in file, skipping")
-            continue
+elements.append(rect("lcd", 430, 1210, 300, 100, "#ffd8a8", "#e8590c",
+                      bound_text_id="text-for-lcd"))
+elements.append(text_bound("lcd", 440, 1225, 280, 70,
+    "LCD 1602 (I2C)\nSDA→20  SCL→21", fontSize=20, color="#e8590c"))
 
-        arrow = elem_by_id[arrow_id]
-        text_id = f"text-for-{arrow_id}"
+# ========== INTER-BOARD LINK ==========
+elements.append(text_free("link-label", 940, 340,
+    "INTER-BOARD SERIAL LINK", fontSize=22, fontFamily=2, color="#e03131"))
 
-        # Add boundElements to the arrow
-        arrow["boundElements"] = [{"id": text_id, "type": "text"}]
+elements.append(rect("diode", 950, 400, 280, 100, "#e9ecef", "#868e96",
+                      bound_text_id="text-for-diode"))
+elements.append(text_bound("diode", 960, 415, 260, 70,
+    "1N4148 Diode\n(Level Shifter 5V→3.3V)", fontSize=18, color="#495057"))
 
-        # Remove the non-standard 'label' field if present
-        if "label" in arrow:
-            del arrow["label"]
+elements.append(rect("pullup", 950, 550, 280, 90, "#e9ecef", "#868e96",
+                      bound_text_id="text-for-pullup"))
+elements.append(text_bound("pullup", 960, 565, 260, 60,
+    "10kΩ Pull-up Resistor\nGPIO16 → 3.3V", fontSize=18, color="#495057"))
 
-        # Create the bound text element
-        text_elem = make_arrow_bound_text(
-            arrow_id=arrow_id,
-            arrow_x=arrow["x"],
-            arrow_y=arrow["y"],
-            arrow_points=arrow.get("points", [[0, 0]]),
-            text=label_text,
-            font_size=16,
-            font_family=3,
-            stroke_color=arrow.get("strokeColor", "#1e1e1e"),
-        )
-        new_text_elements.append(text_elem)
+elements.append(text_free("tx-detail", 1270, 390,
+    "TX Path (Mega → ESP32):\n\nMega Pin 18 (TX1)\n  → Cathode of 1N4148\n  → Anode → ESP32 GPIO 16 (RX2)\n  + 10kΩ pull-up to 3.3V",
+    fontSize=15, fontFamily=3, color="#e03131"))
 
-    # ============================================================
-    # STEP 3: Clean up zone rectangles (remove label if present)
-    # ============================================================
-    for zone_id in zone_ids:
-        if zone_id in elem_by_id and "label" in elem_by_id[zone_id]:
-            del elem_by_id[zone_id]["label"]
+elements.append(text_free("rx-detail", 1270, 540,
+    "RX Path (ESP32 → Mega):\n\nESP32 GPIO 17 (TX2)\n  → Mega Pin 19 (RX1)\n  (Direct — 3.3V safe for 5V input)",
+    fontSize=15, fontFamily=3, color="#9c36b5"))
 
-    # ============================================================
-    # STEP 4: Create free-standing text elements
-    # ============================================================
-    free_text_elements = []
-    for ft in free_texts:
-        text_elem = make_free_text(
-            text_id=ft["id"],
-            x=ft["x"],
-            y=ft["y"],
-            text=ft["text"],
-            font_size=ft["fontSize"],
-            font_family=ft.get("fontFamily", 2),
-            stroke_color=ft.get("strokeColor", "#1e1e1e"),
-        )
-        free_text_elements.append(text_elem)
+elements.append(text_free("gnd-note", 1270, 670,
+    "Common GND:\nMega GND ↔ ESP32 GND\n(Required for signal reference)",
+    fontSize=15, fontFamily=3, color="#e03131"))
 
-    # ============================================================
-    # STEP 5: Also remove 'fontSize' and 'fontFamily' from
-    # rectangle/arrow elements (non-standard at top level)
-    # ============================================================
-    for elem in elements:
-        if elem["type"] in ("rectangle", "arrow"):
-            elem.pop("fontSize", None)
-            elem.pop("fontFamily", None)
+# ========== BACKEND ==========
+elements.append(rect("fastapi", 940, 870, 280, 100, "#b2f2bb", "#2f9e44",
+                      bound_text_id="text-for-fastapi"))
+elements.append(text_bound("fastapi", 950, 885, 260, 70,
+    "FastAPI Server\n(Intelligence Layer)", fontSize=20, color="#2f9e44"))
 
-    # ============================================================
-    # STEP 6: Append all new text elements
-    # ============================================================
-    elements.extend(new_text_elements)
-    elements.extend(free_text_elements)
+elements.append(rect("pysad", 1280, 870, 280, 100, "#99e9f2", "#0c8599",
+                      bound_text_id="text-for-pysad"))
+elements.append(text_bound("pysad", 1290, 885, 260, 70,
+    "PySAD\nAnomaly Detection", fontSize=20, color="#0c8599"))
 
-    # ============================================================
-    # STEP 7: Write the result
-    # ============================================================
-    with open(OUTPUT_FILE, "w") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+elements.append(rect("llm", 940, 1030, 280, 100, "#eebefa", "#9c36b5",
+                      bound_text_id="text-for-llm"))
+elements.append(text_bound("llm", 950, 1045, 260, 70,
+    "LLM Agent\n(GPT-4o / Llama)", fontSize=20, color="#9c36b5"))
 
-    # Print summary
-    print(f"Done! Wrote {OUTPUT_FILE}")
-    print(f"  Original elements: {len(elements) - len(new_text_elements) - len(free_text_elements)}")
-    print(f"  Bound text elements added: {len(new_text_elements)}")
-    print(f"  Free-standing text elements added: {len(free_text_elements)}")
-    print(f"  Total elements: {len(elements)}")
+elements.append(rect("rag", 1280, 1030, 280, 100, "#99e9f2", "#0c8599",
+                      bound_text_id="text-for-rag"))
+elements.append(text_bound("rag", 1290, 1045, 260, 70,
+    "RAG Knowledge Base\n(Grid Codes / ASHRAE)", fontSize=18, color="#0c8599"))
 
+elements.append(rect("dashboard", 1020, 1200, 300, 100, "#a5d8ff", "#1971c2",
+                      bound_text_id="text-for-dashboard"))
+elements.append(text_bound("dashboard", 1030, 1215, 280, 70,
+    "React Dashboard\n(Live Visualization)", fontSize=20, color="#1971c2"))
 
-if __name__ == "__main__":
-    main()
+# ========== POWER RAIL ==========
+elements.append(rect("battery", 60, 1590, 280, 80, "#ffc9c9", "#e03131",
+                      bound_text_id="text-for-battery"))
+elements.append(text_bound("battery", 70, 1605, 260, 50,
+    "9V Battery /\nPower Supply Module", fontSize=20, color="#e03131"))
+
+elements.append(rect("rail5v", 430, 1590, 260, 80, "#ffc9c9", "#e03131",
+                      bound_text_id="text-for-rail5v"))
+elements.append(text_bound("rail5v", 440, 1605, 240, 50,
+    "5V Rail\n(Sensors + Actuators)", fontSize=18, color="#e03131"))
+
+elements.append(rect("rail3v", 780, 1590, 260, 80, "#ffc9c9", "#e03131",
+                      bound_text_id="text-for-rail3v"))
+elements.append(text_bound("rail3v", 790, 1605, 240, 50,
+    "3.3V Rail\n(ESP32 Only)", fontSize=18, color="#e03131"))
+
+elements.append(rect("gnd-rail", 1130, 1590, 260, 80, "#ffc9c9", "#e03131",
+                      bound_text_id="text-for-gnd-rail"))
+elements.append(text_bound("gnd-rail", 1140, 1605, 240, 50,
+    "Common GND\n(All Boards)", fontSize=18, color="#e03131"))
+
+# ========== ARROWS ==========
+# Sensor → Mega (going upward)
+for aid, sid, lbl, fx, fy in [
+    ("arr-zmpt-mega", "zmpt", "A0", 250, 400),
+    ("arr-acs-mega", "acs712", "A1", 280, 550),
+    ("arr-dht-mega", "dht11", "D2", 310, 700),
+    ("arr-ldr-mega", "ldr", "A2", 330, 850),
+]:
+    tid = f"text-for-{aid}"
+    a = arrow(aid, fx, fy, [[0, 0], [390 - fx + 220, 240 - fy]],
+              color="#2f9e44", sw=2, start_id=sid, end_id="mega", bound_text_id=tid)
+    elements.append(a)
+    mid_x = fx + (390 - fx + 220) / 2
+    mid_y = fy + (240 - fy) / 2
+    elements.append(text_bound(aid, mid_x - 15, mid_y - 10, 40, 25,
+                               lbl, fontSize=14, color="#2f9e44"))
+
+# Mega → Actuators (going downward)
+for aid, eid, lbl, tx, ty in [
+    ("arr-mega-relay", "relay", "D8", 300, 1060),
+    ("arr-mega-rgb", "rgb-led", "D9-11", 500, 1060),
+    ("arr-mega-buzzer", "buzzer", "D12", 250, 1210),
+    ("arr-mega-lcd", "lcd", "I2C", 530, 1210),
+]:
+    tid = f"text-for-{aid}"
+    a = arrow(aid, 390, 300, [[0, 0], [tx - 390, ty - 300]],
+              color="#e8590c", sw=2, start_id="mega", end_id=eid, bound_text_id=tid)
+    elements.append(a)
+    mid_x = 390 + (tx - 390) / 2
+    mid_y = 300 + (ty - 300) / 2
+    elements.append(text_bound(aid, mid_x - 20, mid_y - 10, 50, 25,
+                               lbl, fontSize=14, color="#e8590c"))
+
+# Mega → Diode (TX path)
+a = arrow("arr-mega-diode", 560, 250, [[0, 0], [390, 200]],
+          color="#e03131", sw=2, style="dashed",
+          start_id="mega", end_id="diode", bound_text_id="text-for-arr-mega-diode")
+elements.append(a)
+elements.append(text_bound("arr-mega-diode", 700, 320, 120, 20,
+    "TX1 (Pin 18)", fontSize=14, color="#e03131"))
+
+# Diode → ESP (RX2)
+a = arrow("arr-diode-esp", 1150, 400, [[0, 0], [70, -120]],
+          color="#e03131", sw=2, style="dashed",
+          start_id="diode", end_id="esp32", bound_text_id="text-for-arr-diode-esp")
+elements.append(a)
+elements.append(text_bound("arr-diode-esp", 1160, 320, 120, 20,
+    "RX2 (GPIO16)", fontSize=14, color="#e03131"))
+
+# Pullup → ESP
+a = arrow("arr-pullup-esp", 1100, 550, [[0, 0], [120, -260]],
+          color="#868e96", sw=1, style="dotted",
+          start_id="pullup", end_id="esp32", bound_text_id="text-for-arr-pullup-esp")
+elements.append(a)
+elements.append(text_bound("arr-pullup-esp", 1130, 410, 100, 20,
+    "3.3V pull-up", fontSize=13, color="#868e96"))
+
+# ESP → Mega (RX path, horizontal)
+a = arrow("arr-esp-mega", 1050, 220, [[-490, 0], [0, 0]],
+          color="#9c36b5", sw=2, style="dashed",
+          start_id="esp32", end_id="mega", bound_text_id="text-for-arr-esp-mega")
+elements.append(a)
+elements.append(text_bound("arr-esp-mega", 720, 195, 280, 20,
+    "TX2 (GPIO17) → RX1 (Pin 19)", fontSize=14, color="#9c36b5"))
+
+# ESP → FastAPI (WiFi)
+a = arrow("arr-esp-fastapi", 1200, 300, [[0, 0], [-80, 570]],
+          color="#2f9e44", sw=2,
+          start_id="esp32", end_id="fastapi", bound_text_id="text-for-arr-esp-fastapi")
+elements.append(a)
+elements.append(text_bound("arr-esp-fastapi", 1120, 560, 110, 20,
+    "WiFi / MQTT", fontSize=14, color="#2f9e44"))
+
+# FastAPI → PySAD
+a = arrow("arr-fastapi-pysad", 1220, 920, [[0, 0], [60, 0]],
+          color="#0c8599", sw=2,
+          start_id="fastapi", end_id="pysad", bound_text_id="text-for-arr-fastapi-pysad")
+elements.append(a)
+elements.append(text_bound("arr-fastapi-pysad", 1225, 895, 100, 20,
+    "stream data", fontSize=14, color="#0c8599"))
+
+# PySAD → LLM
+a = arrow("arr-pysad-llm", 1350, 970, [[0, 0], [-200, 60]],
+          color="#9c36b5", sw=2,
+          start_id="pysad", end_id="llm", bound_text_id="text-for-arr-pysad-llm")
+elements.append(a)
+elements.append(text_bound("arr-pysad-llm", 1230, 980, 90, 20,
+    "anomaly?", fontSize=14, color="#9c36b5"))
+
+# LLM → RAG
+a = arrow("arr-llm-rag", 1220, 1080, [[0, 0], [60, 0]],
+          color="#0c8599", sw=2,
+          start_id="llm", end_id="rag", bound_text_id="text-for-arr-llm-rag")
+elements.append(a)
+elements.append(text_bound("arr-llm-rag", 1225, 1055, 100, 20,
+    "query policy", fontSize=14, color="#0c8599"))
+
+# LLM → FastAPI (Shed_Load)
+a = arrow("arr-llm-fastapi", 1080, 1030, [[0, 0], [0, -60]],
+          color="#e03131", sw=2, style="dashed",
+          start_id="llm", end_id="fastapi", bound_text_id="text-for-arr-llm-fastapi")
+elements.append(a)
+elements.append(text_bound("arr-llm-fastapi", 1085, 985, 120, 20,
+    "Shed_Load cmd", fontSize=14, color="#e03131"))
+
+# FastAPI → Dashboard
+a = arrow("arr-fastapi-dash", 1080, 970, [[0, 0], [80, 230]],
+          color="#1971c2", sw=2,
+          start_id="fastapi", end_id="dashboard", bound_text_id="text-for-arr-fastapi-dash")
+elements.append(a)
+elements.append(text_bound("arr-fastapi-dash", 1100, 1080, 90, 20,
+    "WebSocket", fontSize=14, color="#1971c2"))
+
+# Power rail arrows
+for aid, eid, lbl, ex in [
+    ("arr-battery-5v", "rail5v", "5V", 430),
+    ("arr-battery-3v", "rail3v", "3.3V", 780),
+    ("arr-battery-gnd", "gnd-rail", "GND", 1130),
+]:
+    tid = f"text-for-{aid}"
+    a = arrow(aid, 340, 1630, [[0, 0], [ex - 340, 0]],
+              color="#e03131", sw=2,
+              start_id="battery", end_id=eid, bound_text_id=tid)
+    elements.append(a)
+    mid_x = 340 + (ex - 340) / 2
+    elements.append(text_bound(aid, mid_x - 20, 1608, 50, 20,
+                               lbl, fontSize=14, color="#e03131"))
+
+# ========== LEGEND ==========
+elements.append(text_free("legend-title", 60, 1780,
+    "LEGEND", fontSize=24, fontFamily=2))
+for i, (lid, color, txt) in enumerate([
+    ("legend-green", "#2f9e44", "━━  Green solid: Sensor data path (analog/digital inputs)"),
+    ("legend-orange", "#e8590c", "━━  Orange solid: Actuator control path (digital outputs)"),
+    ("legend-red", "#e03131", "- -  Red dashed: Serial TX path (level-shifted via 1N4148 diode)"),
+    ("legend-purple", "#9c36b5", "- -  Purple dashed: Serial RX path (direct 3.3V → 5V, safe)"),
+    ("legend-gray", "#868e96", "···  Gray dotted: Pull-up resistor connection"),
+    ("legend-blue", "#1971c2", "━━  Blue solid: WebSocket / visualization data"),
+    ("legend-cyan", "#0c8599", "━━  Cyan solid: AI pipeline (stream → anomaly → LLM → RAG)"),
+]):
+    elements.append(text_free(lid, 60, 1825 + i * 35, txt, fontSize=17, fontFamily=2, color=color))
+
+# ========== DEMO SCENARIO ==========
+elements.append(rect("demo-box", 750, 1780, 750, 290, "#ffc9c9", "#e03131", opacity=25, strokeWidth=2))
+elements.append(text_free("demo-label", 780, 1795,
+    "DEMO SCENARIO (Agent Logic)", fontSize=24, fontFamily=2, color="#e03131"))
+elements.append(text_free("demo-text", 780, 1840,
+    "1. INPUT:  ACS712 detects high current + DHT11 detects high temp\n"
+    "2. MEGA:   Sends CSV packet \"230.5, 4.8, 42, 85\" via Serial\n"
+    "3. ESP32:  Forwards to FastAPI via WiFi / MQTT\n"
+    "4. PySAD:  Flags anomaly → LLM reasons: \"Transformer stress\"\n"
+    "5. RAG:    LLM queries ASHRAE load-shedding policy\n"
+    "6. ACTION: Shed_Load command → ESP32 → Mega\n"
+    "7. MEGA:   Trips Relay (D8), flashes RGB LED Red, Buzzer 2s",
+    fontSize=16, fontFamily=3))
+
+# ========== WRITE FILE ==========
+doc = {
+    "type": "excalidraw",
+    "version": 2,
+    "source": "https://excalidraw.com",
+    "elements": elements,
+    "appState": {"gridSize": None, "viewBackgroundColor": "#ffffff"},
+    "files": {}
+}
+
+with open("/home/nate/code/final_year_project/circuit-diagram.excalidraw", "w") as f:
+    json.dump(doc, f, indent=2, ensure_ascii=False)
+
+types = {}
+for e in elements:
+    types[e["type"]] = types.get(e["type"], 0) + 1
+print(f"Total elements: {len(elements)}")
+print(f"Types: {types}")
+print("File written successfully!")
