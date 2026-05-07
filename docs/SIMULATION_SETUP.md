@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- **SimulIDE** (installed via Flatpak)
+- **SimulIDE** (standalone binary in ~/Applications/SimulIDE_1.1.0-SR2_Lin64)
 - **arduino-cli** (for compiling firmware)
 - **tty0tty** kernel module (for virtual serial ports)
 - **Python 3** with `pyserial-asyncio` and `websockets`
@@ -52,12 +52,12 @@ arduino-cli compile --fqbn arduino:avr:mega firmware/mega/mega.ino --output-dir 
 
 ### SimulIDE Setup
 
-1. Grant Flatpak device access (only needed once):
+1. Open SimulIDE:
    ```bash
-   flatpak override --user --device=all com.simulide.SimulIDE
+   ~/Applications/SimulIDE_1.1.0-SR2_Lin64/simulide --no-sandbox
    ```
 
-2. Open SimulIDE and load your circuit file
+2. Load your circuit file
 
 3. Right-click the Mega -> **Load firmware** -> select:
    ```
@@ -152,5 +152,5 @@ Potentiometers -> Mega ADC -> CSV via Serial
 - **"Cannot Open Port"**: Make sure `chmod 666 /dev/tnt0 /dev/tnt1` was run after loading the module
 - **Bridge connect/disconnect loop**: Restart the bridge — the serial port needs a fresh connection each time
 - **No data flowing**: Check that Mega TX0 (pin 1) goes to Serial Port RX, and Mega RX0 (pin 0) goes to Serial Port TX
-- **SimulIDE can't see /dev/tnt0**: Run `flatpak override --user --device=all com.simulide.SimulIDE` and restart SimulIDE
+- **SimulIDE can't see /dev/tnt0**: Make sure you ran `chmod 666 /dev/tnt0 /dev/tnt1` and launch SimulIDE with `--no-sandbox`
 - **tty0tty module lost after reboot**: The module must be reloaded after every reboot with `sudo insmod`
