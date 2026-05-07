@@ -146,7 +146,7 @@ elements.append(text_free("actuators-label", 60, 1010,
 elements.append(rect("relay", 70, 1060, 280, 100, "#ffd8a8", "#e8590c",
                       bound_text_id="text-for-relay"))
 elements.append(text_bound("relay", 80, 1075, 260, 70,
-    "1-Channel Relay\nSignal → D8", fontSize=20, color="#e8590c"))
+    "2-Channel Relay\nCh1→D7, Ch2→D8", fontSize=20, color="#e8590c"))
 
 elements.append(rect("rgb-led", 430, 1060, 300, 100, "#ffd8a8", "#e8590c",
                       bound_text_id="text-for-rgb-led"))
@@ -255,7 +255,7 @@ for aid, sid, lbl, fx, fy in [
 
 # Mega → Actuators (going downward)
 for aid, eid, lbl, tx, ty in [
-    ("arr-mega-relay", "relay", "D8", 300, 1060),
+    ("arr-mega-relay", "relay", "D7,D8", 300, 1060),
     ("arr-mega-rgb", "rgb-led", "D9-11", 500, 1060),
     ("arr-mega-buzzer", "buzzer", "D12", 250, 1210),
     ("arr-mega-lcd", "lcd", "I2C", 530, 1210),
@@ -388,8 +388,8 @@ elements.append(text_free("demo-text", 780, 1840,
     "3. ESP32:  Forwards to FastAPI via WiFi / MQTT\n"
     "4. PySAD:  Flags anomaly → LLM reasons: \"Transformer stress\"\n"
     "5. RAG:    LLM queries ASHRAE load-shedding policy\n"
-    "6. ACTION: Shed_Load command → ESP32 → Mega\n"
-    "7. MEGA:   Trips Relay (D8), flashes RGB LED Red, Buzzer 2s",
+    "6. ACTION: Shed_P3 or Shed_All command → ESP32 → Mega\n"
+    "7. MEGA:   Trips Relay Ch1 (D7) and/or Ch2 (D8), RGB LED, Buzzer",
     fontSize=16, fontFamily=3))
 
 # ========== WRITE FILE ==========

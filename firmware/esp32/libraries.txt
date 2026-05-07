@@ -1,0 +1,4 @@
+# Wokwi library dependencies
+# Add these in the Wokwi Library Manager
+WebSockets
+ArduinoJson
