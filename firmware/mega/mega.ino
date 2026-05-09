@@ -38,7 +38,10 @@ bool relay1On = true;
 bool relay2On = true;
 unsigned long buzzerOffTime = 0;
 bool buzzerActive = false;
-const char* currentState = "NORMAL";
+unsigned long lastBuzzerReminder = 0;
+const unsigned long BUZZER_REMINDER_INTERVAL = 10000;
+const char* currentState = "NORM";
+const char* prevState = "NORM";
 float lastVoltage = 0;
 float lastCurrent = 0;
 float lastTemp = 0;
@@ -60,9 +63,9 @@ void updateLCD() {
   lcd.setCursor(0, 1);
   lcd.print(currentState);
   lcd.print(" ");
-  lcd.print(relay1On ? "1:ON" : "1:OF");
+  lcd.print(relay1On ? "1:ON " : "1:OFF");
   lcd.print(" ");
-  lcd.print(relay2On ? "2:ON" : "2:OF");
+  lcd.print(relay2On ? "2:ON" : "2:OFF");
 }
 
 // --- LED Control ---
@@ -91,19 +94,25 @@ void processCommand(String cmd) {
     relay1On = false;
     relay2On = false;
     setLED("RED");
-    digitalWrite(BUZZER_PIN, HIGH);
-    buzzerActive = true;
-    buzzerOffTime = millis() + 2000;
-    currentState = "CRITICAL";
-    Serial.println("[STATUS] CRITICAL — Both relays OFF, Buzzer on");
+    if (strcmp(prevState, "CRIT") != 0) {
+      digitalWrite(BUZZER_PIN, HIGH);
+      buzzerActive = true;
+      buzzerOffTime = millis() + 500;
+      lastBuzzerReminder = millis();
+    }
+    currentState = "CRIT";
+    Serial.println("[STATUS] CRITICAL — Both relays OFF");
   } else if (cmd == "CMD:SHED_P3") {
     digitalWrite(RELAY1_PIN, HIGH);
     relay1On = false;
     setLED("YELLOW");
-    digitalWrite(BUZZER_PIN, HIGH);
-    buzzerActive = true;
-    buzzerOffTime = millis() + 500;
-    currentState = "WARNING";
+    if (strcmp(prevState, "WARN") != 0) {
+      digitalWrite(BUZZER_PIN, HIGH);
+      buzzerActive = true;
+      buzzerOffTime = millis() + 200;
+      lastBuzzerReminder = millis();
+    }
+    currentState = "WARN";
     Serial.println("[STATUS] WARNING — Relay 1 (P3 load) OFF");
   } else if (cmd == "CMD:NORMAL") {
     if (!relay1On) {
@@ -115,9 +124,10 @@ void processCommand(String cmd) {
       relay2On = true;
     }
     setLED("GREEN");
-    currentState = "NORMAL";
+    currentState = "NORM";
     Serial.println("[STATUS] NORMAL — Both relays ON");
   }
+  prevState = currentState;
   updateLCD();
 }
 
@@ -147,7 +157,7 @@ void setup() {
   Serial.println("  A2 = Temperature (15-55C)");
 
   delay(1000);
-  currentState = "NORMAL";
+  currentState = "NORM";
   updateLCD();
 }
 
@@ -156,6 +166,15 @@ void loop() {
   if (buzzerActive && millis() >= buzzerOffTime) {
     digitalWrite(BUZZER_PIN, LOW);
     buzzerActive = false;
+  }
+
+  // Periodic buzzer reminder while in abnormal state
+  if (!buzzerActive && strcmp(currentState, "NORM") != 0
+      && millis() - lastBuzzerReminder >= BUZZER_REMINDER_INTERVAL) {
+    lastBuzzerReminder = millis();
+    digitalWrite(BUZZER_PIN, HIGH);
+    buzzerActive = true;
+    buzzerOffTime = millis() + (strcmp(currentState, "CRIT") == 0 ? 300 : 150);
   }
 
   // Send sensor data at interval

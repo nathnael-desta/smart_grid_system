@@ -45,7 +45,7 @@ class SerialBridge:
                 print(f"[BRIDGE] Serial port open.")
 
                 print(f"[BRIDGE] Connecting WebSocket to {self.ws_url} ...")
-                async with websockets.connect(self.ws_url) as ws:
+                async with websockets.connect(self.ws_url, ping_interval=20, ping_timeout=10) as ws:
                     print(f"[BRIDGE] WebSocket connected!")
                     print(f"[BRIDGE] ✓ Bridge active. Forwarding data...\n")
 
@@ -63,7 +63,10 @@ class SerialBridge:
     async def _serial_to_ws(self, ws):
         """Read CSV lines from Mega, parse, and send as JSON to FastAPI."""
         while True:
-            line = await self.reader.readline()
+            try:
+                line = await asyncio.wait_for(self.reader.readline(), timeout=10)
+            except asyncio.TimeoutError:
+                continue
             text = line.decode("utf-8", errors="ignore").strip()
 
             if not text:
@@ -98,6 +101,7 @@ class SerialBridge:
 
     async def _ws_to_serial(self, ws):
         """Receive server responses and forward commands to Mega."""
+        last_action = None
         async for message in ws:
             try:
                 resp = json.loads(message)
@@ -110,17 +114,25 @@ class SerialBridge:
 
             if action == "SHED_ALL":
                 cmd = "CMD:SHED_ALL\n"
-                print(f"[WS→MEGA] ⚠ SHED_ALL: {reason}")
+                if action != last_action:
+                    print(f"[WS→MEGA] ⚠ SHED_ALL: {reason}")
             elif action == "SHED_P3":
                 cmd = "CMD:SHED_P3\n"
-                print(f"[WS→MEGA] ⚡ SHED_P3: {reason}")
+                if action != last_action:
+                    print(f"[WS→MEGA] ⚡ SHED_P3: {reason}")
             else:
                 cmd = "CMD:NORMAL\n"
-                if not anomaly:
+                if action != last_action:
                     print(f"[WS→MEGA] ✓ Normal")
 
-            self.writer.write(cmd.encode("utf-8"))
-            await self.writer.drain()
+            if action != last_action:
+                try:
+                    self.writer.write(cmd.encode("utf-8"))
+                    await self.writer.drain()
+                except (serial_asyncio.serial.SerialException, OSError) as e:
+                    print(f"[BRIDGE] Serial write error: {e}")
+                    raise
+                last_action = action
 
 
 async def main():

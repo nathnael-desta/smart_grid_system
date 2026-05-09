@@ -79,8 +79,10 @@ arduino-cli compile --fqbn arduino:avr:mega firmware/mega/mega.ino --output-dir 
 | Pot 1 (Voltage) | A0 | Outer pins to 5V & GND, wiper to A0 |
 | Pot 2 (Current) | A1 | Outer pins to 5V & GND, wiper to A1 |
 | Pot 3 (Temperature) | A2 | Outer pins to 5V & GND, wiper to A2 |
-| Relay Ch1 | D7 | Priority 3 load (shed first), active-LOW, NO contacts |
-| Relay Ch2 | D8 | Priority 2 load (shed on critical), active-LOW, NO contacts |
+| Relay Ch1 coil | 5V + D7 | Active-LOW: coil between 5V and pin, NO contacts to load |
+| Relay Ch2 coil | 5V + D8 | Active-LOW: coil between 5V and pin, NO contacts to load |
+| Relay Ch1 switch | 5V (COM) → Lamp 1 → Neutral | Water Heater (Priority 3, shed first) |
+| Relay Ch2 switch | 5V (COM) → Lamp 2 → Neutral | AC Unit (Priority 2, shed on critical) |
 | RGB LED Red | D9 | 220 ohm resistor, common cathode to GND |
 | RGB LED Green | D10 | 220 ohm resistor, common cathode to GND |
 | RGB LED Blue | D11 | 220 ohm resistor, common cathode to GND |
@@ -113,7 +115,7 @@ The system has three operating states based on anomaly detection thresholds:
 
 - **Meaning**: One or more thresholds exceeded, but NOT the critical combination. The system sheds the lowest-priority load as a precaution.
 - **Triggers**: Any single anomaly — under-voltage (<180V), over-voltage (>260V), over-current (>4.5A), or high temperature (>40°C) — but NOT both current and temperature together.
-- **Actions**: Relay 1 OFF (Priority 3 load shed, e.g. water heater), Relay 2 stays ON (Priority 2 load kept), yellow LED (red + green both on), short buzzer beep.
+- **Actions**: Relay 1 OFF (Priority 3 load shed, e.g. water heater), Relay 2 stays ON (Priority 2 load kept), yellow LED (red + green both on), short buzzer beep + periodic reminder every 10s.
 - **Backend log**: `[YELLOW] WARNING → SHED_P3: <reason>`
 - **Pot positions to trigger**:
   - A0 all the way down (150V, under-voltage), A1 and A2 low
@@ -124,7 +126,7 @@ The system has three operating states based on anomaly detection thresholds:
 
 - **Meaning**: Transformer stress detected — both high current draw AND high ambient temperature. This is dangerous and requires immediate load shedding.
 - **Triggers**: Current > 4.5A AND Temperature > 40°C simultaneously (regardless of voltage).
-- **Actions**: Both relays OFF (all non-essential loads shed), red LED only, buzzer sounds for 2 seconds.
+- **Actions**: Both relays OFF (all non-essential loads shed), red LED only, buzzer beep + periodic reminder every 10s.
 - **Backend log**: `[RED] CRITICAL → SHED_ALL: <reason>`
 - **Pot positions to trigger**: A1 past 60% AND A2 past 65% (both high at the same time)
 
@@ -155,11 +157,25 @@ Potentiometers -> Mega ADC -> CSV via Serial
     -> Relay/LED/Buzzer actuation
 ```
 
+## Restart Order
+
+When reloading firmware or restarting the simulation, always follow this order:
+
+1. Stop the simulation in SimulIDE
+2. Restart the bridge (`Ctrl+C`, run again)
+3. Reload firmware in SimulIDE
+4. Press Play
+
+If things look stuck (commands not reaching the Mega, no `[STATUS]` lines in bridge output), restart the bridge.
+
 ## Troubleshooting
 
 - **"Module tty0tty not found"**: Run `sudo insmod ~/Applications/tty0tty/module/tty0tty.ko`
 - **"Cannot Open Port"**: Make sure `chmod 666 /dev/tnt0 /dev/tnt1` was run after loading the module
 - **Bridge connect/disconnect loop**: Restart the bridge — the serial port needs a fresh connection each time
+- **Commands not reaching Mega**: Restart the bridge. The serial connection gets stale after simulation restarts.
 - **No data flowing**: Check that Mega TX0 (pin 1) goes to Serial Port RX, and Mega RX0 (pin 0) goes to Serial Port TX
 - **SimulIDE can't see /dev/tnt0**: Make sure you ran `chmod 666 /dev/tnt0 /dev/tnt1` and launch SimulIDE with `--no-sandbox`
 - **tty0tty module lost after reboot**: The module must be reloaded after every reboot with `sudo insmod`
+- **"Repeated event" warnings in SimulIDE**: Harmless — caused by rapid serial traffic through the Serial Port component. Does not affect functionality.
+- **Lamps don't light up**: Check lamp rated voltage in properties (should be ~5V). Remove any series resistors — lamps don't need them.

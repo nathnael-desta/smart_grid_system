@@ -92,13 +92,18 @@ async def websocket_esp32(ws: WebSocket):
                     await ws.send_text(json.dumps({"error": "bad format"}))
                     continue
 
-            reading = SensorReading(
-                voltage=data["voltage"],
-                current=data["current"],
-                temperature=data["temperature"],
-                humidity=data["humidity"],
-                timestamp=datetime.now().isoformat(),
-            )
+            try:
+                reading = SensorReading(
+                    voltage=data["voltage"],
+                    current=data["current"],
+                    temperature=data["temperature"],
+                    humidity=data["humidity"],
+                    timestamp=datetime.now().isoformat(),
+                )
+            except (KeyError, ValueError) as e:
+                print(f"[!] Bad reading data: {e}")
+                await ws.send_text(json.dumps({"error": "bad data"}))
+                continue
 
             grid.latest = reading
             grid.readings_count += 1
