@@ -1,0 +1,145 @@
+<circuit version="1.1.0-SR2" rev="260312" stepSize="1000000" stepsPS="1000000" NLsteps="100000" reaStep="1000000" animate="0" >
+
+<item itemtype="Subcircuit" CircId="Mega-1" mainComp="false" Show_id="true" Show_Val="false" Pos="568,-220" rotation="0" hflip="1" vflip="1" label="mega" idLabPos="0,-20" labelrot="0" valLabPos="-16,20" valLabRot="0" Logic_Symbol="false">
+<mainCompProps MainCompId="mega2560-63" Frequency="16 MHz" Program="../../code/final_year_project/firmware/mega/build/mega.ino.hex" Auto_Load="false" saveEepr="true" MainMcu="false" SerialMon="-1" />
+</item>
+
+<item itemtype="Potentiometer" CircId="Potentiometer-2" mainComp="false" ShowProp="Resistance" Show_id="true" Show_Val="true" Pos="868,-52" rotation="0" hflip="1" vflip="1" label="voltage_sensor_potentiometer" idLabPos="-16,-40" labelrot="0" valLabPos="15,-20" valLabRot="0" Resistance="1 kΩ" Value_Ohm="462 Ω" Slider="false" Scale="1" />
+
+<item itemtype="Potentiometer" CircId="Potentiometer-3" mainComp="false" ShowProp="Resistance" Show_id="true" Show_Val="true" Pos="864,-104" rotation="0" hflip="1" vflip="1" label="current_sensor_potentiometer" idLabPos="-16,-40" labelrot="0" valLabPos="15,-20" valLabRot="0" Resistance="1 kΩ" Value_Ohm="889 Ω" Slider="false" Scale="1" />
+
+<item itemtype="Potentiometer" CircId="Potentiometer-4" mainComp="false" ShowProp="Resistance" Show_id="true" Show_Val="true" Pos="864,-156" rotation="0" hflip="1" vflip="1" label="temprature_sensor_potentiometer" idLabPos="-16,-40" labelrot="0" valLabPos="15,-20" valLabRot="0" Resistance="1 kΩ" Value_Ohm="923 Ω" Slider="false" Scale="1" />
+
+<item itemtype="Resistor" CircId="Resistor-9" mainComp="false" ShowProp="Resistance" Show_id="false" Show_Val="true" Pos="444,20" rotation="0" hflip="1" vflip="1" label="Resistor-9" idLabPos="-16,-24" labelrot="0" valLabPos="-11.97,-14.7036" valLabRot="0" Resistance="220 Ω" />
+
+<item itemtype="Resistor" CircId="Resistor-10" mainComp="false" ShowProp="Resistance" Show_id="false" Show_Val="true" Pos="444,-8" rotation="0" hflip="1" vflip="1" label="Resistor-10" idLabPos="-16,-24" labelrot="0" valLabPos="-12.0564,-15.3609" valLabRot="0" Resistance="220 Ω" />
+
+<item itemtype="Resistor" CircId="Resistor-11" mainComp="false" ShowProp="Resistance" Show_id="false" Show_Val="true" Pos="444,44" rotation="0" hflip="1" vflip="1" label="Resistor-11" idLabPos="-16,-24" labelrot="0" valLabPos="-11.0706,-15.6895" valLabRot="0" Resistance="220 Ω" />
+
+<item itemtype="AudioOut" CircId="AudioOut-16" mainComp="false" Show_id="true" Show_Val="false" Pos="376,108" rotation="-180" hflip="1" vflip="-1" label="buzzer" idLabPos="-3.23991,-39.9436" labelrot="-180" valLabPos="-16,20" valLabRot="0" Buzzer="false" Impedance="8 Ω" Frequency="1 kHz" />
+
+<item itemtype="SerialPort" CircId="SerialPort-37" mainComp="false" Show_id="true" Show_Val="false" Pos="604,-276" rotation="0" hflip="1" vflip="1" label="serial_port" idLabPos="-20,-32" labelrot="0" valLabPos="-16,20" valLabRot="0" Auto="false" Port="/dev/tnt0" Baudrate="9600 _Bd" DataBits="8 _bits" StopBits="1 _bits" SerialMon="false" />
+
+<item itemtype="LedRgb" CircId="LedRgb-45" mainComp="false" Show_id="true" Show_Val="false" Pos="384,20" rotation="0" hflip="-1" vflip="1" label="led_rgb" idLabPos="-15.3427,-25.6431" labelrot="0" valLabPos="-16,20" valLabRot="0" CommonCathode="true" Threshold_R="2.4 V" MaxCurrent_R="30 mA" Resistance_R="0.6 Ω" Threshold_G="3.5 V" MaxCurrent_G="30 mA" Resistance_G="0.6 Ω" Threshold_B="3.5 V" MaxCurrent_B="30 mA" Resistance_B="0.6 Ω" />
+
+<item itemtype="Resistor" CircId="Resistor-63" mainComp="false" ShowProp="Resistance" Show_id="false" Show_Val="true" Pos="180,-72" rotation="0" hflip="1" vflip="1" label="Resistor-63" idLabPos="-16,-24" labelrot="0" valLabPos="-11.97,-14.7036" valLabRot="0" Resistance="220 Ω" />
+
+<item itemtype="Resistor" CircId="Resistor-64" mainComp="false" ShowProp="Resistance" Show_id="false" Show_Val="true" Pos="180,-32" rotation="0" hflip="1" vflip="1" label="Resistor-64" idLabPos="-16,-24" labelrot="0" valLabPos="-8.46827,-19.7361" valLabRot="0" Resistance="220 Ω" />
+
+<item itemtype="Lamp" CircId="Lamp-65" mainComp="false" Show_id="true" Show_Val="false" Pos="128,-72" rotation="0" hflip="1" vflip="1" label="water_heater(non_essential)" idLabPos="-34.8748,-35.4729" labelrot="0" valLabPos="-16,6" valLabRot="0" Resistance="5 Ω" MaxCurrent="0.2 A" />
+
+<item itemtype="Fixed Voltage" CircId="Fixed Voltage-68" mainComp="false" Show_id="false" Show_Val="false" Pos="344,-204" rotation="-180" hflip="1" vflip="1" label="Fixed Voltage-68" idLabPos="-64,-24" labelrot="0" valLabPos="-16,8" valLabRot="0" Voltage="5 V" Out="true" />
+
+<item itemtype="RelaySPST" CircId="RelaySPST-60" mainComp="false" Show_id="false" Show_Val="false" Pos="256,-16" rotation="360" hflip="1" vflip="1" label="RelaySPST-60" idLabPos="-39.0105,-46.3626" labelrot="0" valLabPos="-16,6" valLabRot="0" Norm_Close="false" DT="false" Poles="1" IOn="20 mA" IOff="10 mA" Inductance="100 mH" Rcoil="100 Ω" ReaStep="0 ns" />
+
+<item itemtype="RelaySPST" CircId="RelaySPST-12" mainComp="false" Show_id="true" Show_Val="false" Pos="256,-56" rotation="360" hflip="1" vflip="1" label="2_channel_relay" idLabPos="-38.2332,-46.6217" labelrot="0" valLabPos="-16,6" valLabRot="0" Norm_Close="false" DT="false" Poles="1" IOn="20 mA" IOff="10 mA" Inductance="100 mH" Rcoil="100 Ω" ReaStep="0 ns" />
+
+<item itemtype="Lamp" CircId="Lamp-77" mainComp="false" Show_id="true" Show_Val="false" Pos="128,-32" rotation="0" hflip="1" vflip="1" label="ac_unit(essential)" idLabPos="-40.4262,-28.071" labelrot="0" valLabPos="-16,6" valLabRot="0" Resistance="5 Ω" MaxCurrent="0.2 A" />
+
+<item itemtype="Fixed Voltage" CircId="Fixed Voltage-81" mainComp="false" Show_id="false" Show_Val="false" Pos="344,-168" rotation="-180" hflip="1" vflip="1" label="Fixed Voltage-81" idLabPos="-64,-24" labelrot="0" valLabPos="-16,8" valLabRot="0" Voltage="5 V" Out="true" />
+
+<item itemtype="Node" CircId="Node-25" mainComp="false" Pos="772,-104" />
+
+<item itemtype="Node" CircId="Node-26" mainComp="false" Pos="772,-52" />
+
+<item itemtype="Node" CircId="Node-27" mainComp="false" Pos="908,-104" />
+
+<item itemtype="Node" CircId="Node-28" mainComp="false" Pos="908,-52" />
+
+<item itemtype="Node" CircId="Node-52" mainComp="false" Pos="748,-20" />
+
+<item itemtype="Node" CircId="Node-53" mainComp="false" Pos="424,108" />
+
+<item itemtype="Node" CircId="Node-74" mainComp="false" Pos="440,108" />
+
+<item itemtype="Node" CircId="Node-75" mainComp="false" Pos="224,-16" />
+
+<item itemtype="Node" CircId="Node-78" mainComp="false" Pos="224,140" />
+
+<item itemtype="Node" CircId="Node-79" mainComp="false" Pos="76,-32" />
+
+<item itemtype="Connector" uid="Connector-40" startpinid="Potentiometer-3-PinA" endpinid="Node-25-1" pointList="848,-104,772,-104" />
+
+<item itemtype="Connector" uid="Connector-41" startpinid="Potentiometer-4-PinA" endpinid="Node-25-0" pointList="848,-156,772,-156,772,-104" />
+
+<item itemtype="Connector" uid="Connector-43" startpinid="Potentiometer-2-PinA" endpinid="Node-26-1" pointList="852,-52,772,-52" />
+
+<item itemtype="Connector" uid="Connector-44" startpinid="Node-25-2" endpinid="Node-26-0" pointList="772,-104,772,-52" />
+
+<item itemtype="Connector" uid="Connector-45" startpinid="Node-26-2" endpinid="Mega-1-5V00" pointList="772,-52,772,-12,720,-12" />
+
+<item itemtype="Connector" uid="Connector-47" startpinid="Potentiometer-3-PinB" endpinid="Node-27-1" pointList="880,-104,908,-104" />
+
+<item itemtype="Connector" uid="Connector-49" startpinid="Node-27-2" endpinid="Potentiometer-4-PinB" pointList="908,-104,908,-156,880,-156" />
+
+<item itemtype="Connector" uid="Connector-50" startpinid="Potentiometer-2-PinB" endpinid="Node-28-1" pointList="884,-52,908,-52" />
+
+<item itemtype="Connector" uid="Connector-52" startpinid="Node-28-2" endpinid="Node-27-0" pointList="908,-52,908,-104" />
+
+<item itemtype="Connector" uid="Connector-53" startpinid="Potentiometer-2-PinM" endpinid="Mega-1-A0" pointList="868,-36,736,-36,736,-52,720,-52" />
+
+<item itemtype="Connector" uid="Connector-55" startpinid="Mega-1-A1" endpinid="Potentiometer-3-PinM" pointList="720,-60,756,-60,756,-88,864,-88" />
+
+<item itemtype="Connector" uid="Connector-56" startpinid="Potentiometer-4-PinM" endpinid="Mega-1-A2" pointList="864,-140,748,-140,748,-68,720,-68" />
+
+<item itemtype="Connector" uid="Connector-67" startpinid="AudioOut-16-lPin" endpinid="Mega-1-12" pointList="392,100,548,100,548,4,576,4" />
+
+<item itemtype="Connector" uid="Connector-112" startpinid="Mega-1-0" endpinid="SerialPort-37-pin0" pointList="576,-100,496,-100,496,-284,564,-284" />
+
+<item itemtype="Connector" uid="Connector-113" startpinid="SerialPort-37-pin1" endpinid="Mega-1-1" pointList="564,-268,516,-268,516,-92,576,-92" />
+
+<item itemtype="Connector" uid="Connector-122" startpinid="Resistor-11-rPin" endpinid="Mega-1-11" pointList="460,44,532,44,532,-4,576,-4" />
+
+<item itemtype="Connector" uid="Connector-143" startpinid="Resistor-9-rPin" endpinid="Mega-1-10" pointList="460,20,520,20,520,-12,576,-12" />
+
+<item itemtype="Connector" uid="Connector-153" startpinid="Resistor-10-rPin" endpinid="Mega-1-9" pointList="460,-8,480,-8,480,-20,576,-20" />
+
+<item itemtype="Connector" uid="Connector-169" startpinid="Resistor-10-lPin" endpinid="LedRgb-45-Pin0" pointList="428,-8,412,-8,412,12,400,12" />
+
+<item itemtype="Connector" uid="Connector-170" startpinid="LedRgb-45-Pin1" endpinid="Resistor-9-lPin" pointList="400,20,428,20" />
+
+<item itemtype="Connector" uid="Connector-171" startpinid="Resistor-11-lPin" endpinid="LedRgb-45-Pin2" pointList="428,44,412,44,412,28,400,28" />
+
+<item itemtype="Connector" uid="Connector-191" startpinid="Mega-1-GND2" endpinid="Node-52-0" pointList="720,-20,748,-20" />
+
+<item itemtype="Connector" uid="Connector-192" startpinid="Node-52-2" endpinid="Node-28-0" pointList="748,-20,908,-20,908,-52" />
+
+<item itemtype="Connector" uid="Connector-193" startpinid="LedRgb-45-Pin3" endpinid="Node-53-1" pointList="368,20,360,20,360,76,424,76,424,108" />
+
+<item itemtype="Connector" uid="Connector-218" startpinid="Node-53-2" endpinid="AudioOut-16-rPin" pointList="424,108,392,108" />
+
+<item itemtype="Connector" uid="Connector-258" startpinid="Mega-1-8" endpinid="RelaySPST-60-inductor-rPin" pointList="576,-28,388,-28,388,-16,272,-16" />
+
+<item itemtype="Connector" uid="Connector-259" startpinid="Mega-1-7" endpinid="RelaySPST-12-inductor-rPin" pointList="576,-44,388,-44,388,-56,272,-56" />
+
+<item itemtype="Connector" uid="Connector-261" startpinid="Node-52-1" endpinid="Node-74-0" pointList="748,-20,748,108,440,108" />
+
+<item itemtype="Connector" uid="Connector-262" startpinid="Node-74-2" endpinid="Node-53-0" pointList="440,108,424,108" />
+
+<item itemtype="Connector" uid="Connector-263" startpinid="RelaySPST-60-inductor-lPin" endpinid="Node-75-1" pointList="240,-16,224,-16" />
+
+<item itemtype="Connector" uid="Connector-264" startpinid="RelaySPST-12-inductor-lPin" endpinid="Node-75-0" pointList="240,-56,224,-56,224,-16" />
+
+<item itemtype="Connector" uid="Connector-270" startpinid="Resistor-63-rPin" endpinid="RelaySPST-12-pinP2" pointList="196,-72,240,-72" />
+
+<item itemtype="Connector" uid="Connector-271" startpinid="RelaySPST-60-pinP2" endpinid="Resistor-64-rPin" pointList="240,-32,196,-32" />
+
+<item itemtype="Connector" uid="Connector-272" startpinid="Lamp-65-rPin" endpinid="Resistor-63-lPin" pointList="144,-72,164,-72" />
+
+<item itemtype="Connector" uid="Connector-273" startpinid="Resistor-64-lPin" endpinid="Lamp-77-rPin" pointList="164,-32,144,-32" />
+
+<item itemtype="Connector" uid="Connector-275" startpinid="Node-75-2" endpinid="Node-78-0" pointList="224,-16,224,140" />
+
+<item itemtype="Connector" uid="Connector-276" startpinid="Node-78-2" endpinid="Node-74-1" pointList="224,140,440,140,440,108" />
+
+<item itemtype="Connector" uid="Connector-277" startpinid="Lamp-77-lPin" endpinid="Node-79-1" pointList="112,-32,76,-32" />
+
+<item itemtype="Connector" uid="Connector-278" startpinid="Lamp-65-lPin" endpinid="Node-79-0" pointList="112,-72,76,-72,76,-32" />
+
+<item itemtype="Connector" uid="Connector-279" startpinid="Node-79-2" endpinid="Node-78-1" pointList="76,-32,76,140,224,140" />
+
+<item itemtype="Connector" uid="Connector-284" startpinid="Fixed Voltage-68-outnod" endpinid="RelaySPST-12-switch0pinN" pointList="328,-204,296,-204,296,-72,272,-72" />
+
+<item itemtype="Connector" uid="Connector-285" startpinid="RelaySPST-60-switch0pinN" endpinid="Fixed Voltage-81-outnod" pointList="272,-32,312,-32,312,-168,328,-168" />
+
+</circuit>

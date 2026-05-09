@@ -79,12 +79,21 @@ arduino-cli compile --fqbn arduino:avr:mega firmware/mega/mega.ino --output-dir 
 | Pot 1 (Voltage) | A0 | Outer pins to 5V & GND, wiper to A0 |
 | Pot 2 (Current) | A1 | Outer pins to 5V & GND, wiper to A1 |
 | Pot 3 (Temperature) | A2 | Outer pins to 5V & GND, wiper to A2 |
-| Relay Ch1 | D7 | Priority 3 load (shed first) |
-| Relay Ch2 | D8 | Priority 2 load (shed on critical) |
+| Relay Ch1 | D7 | Priority 3 load (shed first), active-LOW, NO contacts |
+| Relay Ch2 | D8 | Priority 2 load (shed on critical), active-LOW, NO contacts |
 | RGB LED Red | D9 | 220 ohm resistor, common cathode to GND |
 | RGB LED Green | D10 | 220 ohm resistor, common cathode to GND |
 | RGB LED Blue | D11 | 220 ohm resistor, common cathode to GND |
 | Buzzer | D12 | Negative to GND |
+| LCD RS | D2 | Hd44780 register select |
+| LCD EN | D3 | Hd44780 enable |
+| LCD D4 | D4 | Hd44780 data bit 4 |
+| LCD D5 | D5 | Hd44780 data bit 5 |
+| LCD D6 | D6 | Hd44780 data bit 6 |
+| LCD D7 | D13 | Hd44780 data bit 7 |
+| LCD RW | GND | Write mode only |
+| LCD VCC | 5V | LCD power |
+| LCD GND | GND | LCD ground |
 | Serial Port TX | Pin 0 (RX0) | Data from bridge to Mega |
 | Serial Port RX | Pin 1 (TX0) | Data from Mega to bridge |
 

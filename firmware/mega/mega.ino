@@ -3,13 +3,12 @@
  * Smart Power Outage & Grid Health Monitoring System
  *
  * In SimulIDE: potentiometers on A0-A2 simulate sensors.
- * Serial0 (USB) connects via socat virtual port to the
+ * Serial0 (USB) connects via virtual port to the
  * Python bridge, which replaces the ESP32 gateway.
- *
- * SimulIDE doesn't have DHT11 or I2C LCD components,
- * so temperature/humidity are derived from A2 pot,
- * and status is shown via LEDs + serial output.
+ * Hd44780 LCD shows real-time sensor data and status.
  */
+
+#include <LiquidCrystal.h>
 
 // --- Pin Definitions ---
 #define VOLT_POT_PIN  A0    // Potentiometer simulating ZMPT101B
@@ -19,52 +18,67 @@
 #define RELAY2_PIN    8     // Relay Ch2: Priority 2 load (e.g. AC unit)
 #define LED_R_PIN     9     // RGB red pin
 #define LED_G_PIN     10    // RGB green pin
-#define LED_B_PIN     11    // Blue LED (or RGB blue)
+#define LED_B_PIN     11    // RGB blue pin
 #define BUZZER_PIN    12    // Active buzzer
 
-// --- Sensor Scaling ---
-// Pots give 0-1023 ADC. We map to realistic ranges:
-//   A0: 0-1023 → 150V - 280V  (voltage)
-//   A1: 0-1023 → 0A - 8A      (current)
-//   A2: 0-1023 → 15°C - 55°C  (temperature)
-//   Humidity is fixed at 60% (no 4th pot needed)
+// LCD pins: RS=2, EN=3, D4=4, D5=5, D6=6, D7=13
+#define LCD_RS  2
+#define LCD_EN  3
+#define LCD_D4  4
+#define LCD_D5  5
+#define LCD_D6  6
+#define LCD_D7  13
+
+LiquidCrystal lcd(LCD_RS, LCD_EN, LCD_D4, LCD_D5, LCD_D6, LCD_D7);
 
 // --- State ---
 unsigned long lastSendTime = 0;
-const unsigned long SEND_INTERVAL = 2000;  // Send every 2 seconds
-bool relay1On = true;  // Priority 3 load (shed first)
-bool relay2On = true;  // Priority 2 load (shed on critical)
+const unsigned long SEND_INTERVAL = 2000;
+bool relay1On = true;
+bool relay2On = true;
 unsigned long buzzerOffTime = 0;
 bool buzzerActive = false;
+const char* currentState = "NORMAL";
+float lastVoltage = 0;
+float lastCurrent = 0;
+float lastTemp = 0;
+
+// --- LCD Update ---
+void updateLCD() {
+  lcd.clear();
+
+  // Line 1: sensor readings
+  lcd.setCursor(0, 0);
+  lcd.print("V:");
+  lcd.print(lastVoltage, 0);
+  lcd.print(" I:");
+  lcd.print(lastCurrent, 1);
+  lcd.print(" T:");
+  lcd.print(lastTemp, 0);
+
+  // Line 2: state and relay status
+  lcd.setCursor(0, 1);
+  lcd.print(currentState);
+  lcd.print(" ");
+  lcd.print(relay1On ? "1:ON" : "1:OF");
+  lcd.print(" ");
+  lcd.print(relay2On ? "2:ON" : "2:OF");
+}
 
 // --- LED Control ---
 void setLED(const char* color) {
-  Serial.print("[LED] Setting: ");
-  Serial.print(color);
-  Serial.print(" R(D");
-  Serial.print(LED_R_PIN);
-  Serial.print(")=");
   if (strcmp(color, "RED") == 0) {
     digitalWrite(LED_R_PIN, HIGH);
     digitalWrite(LED_G_PIN, LOW);
     digitalWrite(LED_B_PIN, LOW);
-    Serial.print("HIGH G(D");
-    Serial.print(LED_G_PIN);
-    Serial.println(")=LOW");
   } else if (strcmp(color, "YELLOW") == 0) {
     digitalWrite(LED_R_PIN, HIGH);
     digitalWrite(LED_G_PIN, HIGH);
     digitalWrite(LED_B_PIN, LOW);
-    Serial.print("HIGH G(D");
-    Serial.print(LED_G_PIN);
-    Serial.println(")=HIGH");
-  } else { // GREEN
+  } else {
     digitalWrite(LED_R_PIN, LOW);
     digitalWrite(LED_G_PIN, HIGH);
     digitalWrite(LED_B_PIN, LOW);
-    Serial.print("LOW G(D");
-    Serial.print(LED_G_PIN);
-    Serial.println(")=HIGH");
   }
 }
 
@@ -72,39 +86,48 @@ void setLED(const char* color) {
 void processCommand(String cmd) {
   cmd.trim();
   if (cmd == "CMD:SHED_ALL") {
-    digitalWrite(RELAY1_PIN, LOW);
-    digitalWrite(RELAY2_PIN, LOW);
+    digitalWrite(RELAY1_PIN, HIGH);
+    digitalWrite(RELAY2_PIN, HIGH);
     relay1On = false;
     relay2On = false;
     setLED("RED");
     digitalWrite(BUZZER_PIN, HIGH);
     buzzerActive = true;
     buzzerOffTime = millis() + 2000;
+    currentState = "CRITICAL";
     Serial.println("[STATUS] CRITICAL — Both relays OFF, Buzzer on");
   } else if (cmd == "CMD:SHED_P3") {
-    digitalWrite(RELAY1_PIN, LOW);
+    digitalWrite(RELAY1_PIN, HIGH);
     relay1On = false;
     setLED("YELLOW");
     digitalWrite(BUZZER_PIN, HIGH);
     buzzerActive = true;
     buzzerOffTime = millis() + 500;
+    currentState = "WARNING";
     Serial.println("[STATUS] WARNING — Relay 1 (P3 load) OFF");
   } else if (cmd == "CMD:NORMAL") {
     if (!relay1On) {
-      digitalWrite(RELAY1_PIN, HIGH);
+      digitalWrite(RELAY1_PIN, LOW);
       relay1On = true;
     }
     if (!relay2On) {
-      digitalWrite(RELAY2_PIN, HIGH);
+      digitalWrite(RELAY2_PIN, LOW);
       relay2On = true;
     }
     setLED("GREEN");
+    currentState = "NORMAL";
     Serial.println("[STATUS] NORMAL — Both relays ON");
   }
+  updateLCD();
 }
 
 void setup() {
-  Serial.begin(9600);  // Connects to virtual serial port via socat
+  Serial.begin(9600);
+
+  lcd.begin(16, 2);
+  lcd.print("Grid Monitor");
+  lcd.setCursor(0, 1);
+  lcd.print("Starting...");
 
   pinMode(RELAY1_PIN, OUTPUT);
   pinMode(RELAY2_PIN, OUTPUT);
@@ -113,8 +136,8 @@ void setup() {
   pinMode(LED_B_PIN, OUTPUT);
   pinMode(BUZZER_PIN, OUTPUT);
 
-  digitalWrite(RELAY1_PIN, HIGH);  // Both relays ON at start
-  digitalWrite(RELAY2_PIN, HIGH);
+  digitalWrite(RELAY1_PIN, LOW);
+  digitalWrite(RELAY2_PIN, LOW);
   setLED("GREEN");
 
   Serial.println("=== Grid Health Monitor - Mega (SimulIDE) ===");
@@ -122,6 +145,10 @@ void setup() {
   Serial.println("  A0 = Voltage (150-280V)");
   Serial.println("  A1 = Current (0-8A)");
   Serial.println("  A2 = Temperature (15-55C)");
+
+  delay(1000);
+  currentState = "NORMAL";
+  updateLCD();
 }
 
 void loop() {
@@ -139,18 +166,20 @@ void loop() {
     int rawI = analogRead(CURR_POT_PIN);
     int rawT = analogRead(TEMP_POT_PIN);
 
-    float voltage     = map(rawV, 0, 1023, 1500, 2800) / 10.0;
-    float current     = map(rawI, 0, 1023, 0, 80) / 10.0;
-    float temperature = map(rawT, 0, 1023, 150, 550) / 10.0;
-    float humidity    = 60.0;
+    lastVoltage     = map(rawV, 0, 1023, 1500, 2800) / 10.0;
+    lastCurrent     = map(rawI, 0, 1023, 0, 80) / 10.0;
+    lastTemp        = map(rawT, 0, 1023, 150, 550) / 10.0;
+    float humidity   = 60.0;
 
-    Serial.print(voltage, 1);
+    Serial.print(lastVoltage, 1);
     Serial.print(",");
-    Serial.print(current, 1);
+    Serial.print(lastCurrent, 1);
     Serial.print(",");
-    Serial.print(temperature, 1);
+    Serial.print(lastTemp, 1);
     Serial.print(",");
     Serial.println(humidity, 1);
+
+    updateLCD();
   }
 
   // Read only the latest command, discard stale buffered ones
@@ -159,10 +188,6 @@ void loop() {
     cmd = Serial.readStringUntil('\n');
   }
   if (cmd.length() > 0) {
-    Serial.print("[DEBUG] Got: '");
-    Serial.print(cmd);
-    Serial.print("' len=");
-    Serial.println(cmd.length());
     processCommand(cmd);
   }
 }
