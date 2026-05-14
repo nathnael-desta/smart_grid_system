@@ -98,6 +98,10 @@
 
 <item itemtype="Lamp" CircId="Lamp-225" mainComp="false" Show_id="true" Show_Val="false" Pos="508,216" rotation="0" hflip="-1" vflip="1" label="Water Heater (non_crit)" idLabPos="-75.7864,-32.2648" labelrot="0" valLabPos="-16,6" valLabRot="0" Resistance="5 Ω" MaxCurrent="0.2 A" />
 
+<item itemtype="Switch" CircId="Switch-226" mainComp="false" Show_id="true" Show_Val="false" Pos="432,216" rotation="0" hflip="1" vflip="1" label="switch_2" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Norm_Close="false" DT="false" Poles="1" />
+
+<item itemtype="Switch" CircId="Switch-229" mainComp="false" Show_id="true" Show_Val="false" Pos="432,344" rotation="0" hflip="1" vflip="1" label="switch_3" idLabPos="-19.9454,18.742" labelrot="0" valLabPos="-16,20" valLabRot="0" Norm_Close="false" DT="false" Poles="1" />
+
 <item itemtype="Node" CircId="Node-123" mainComp="false" Pos="-172,256" />
 
 <item itemtype="Node" CircId="Node-128" mainComp="false" Pos="612,384" />
@@ -198,8 +202,6 @@
 
 <item itemtype="Connector" uid="Connector-250" startpinid="Node-123-1" endpinid="Node-137-0" pointList="-172,256,-172,284,164,284" />
 
-<item itemtype="Connector" uid="Connector-410" startpinid="RelaySPST-62-pinP2" endpinid="Lamp-67-rPin" pointList="304,344,492,344" />
-
 <item itemtype="Connector" uid="Connector-432" startpinid="Node-128-2" endpinid="Node-202-0" pointList="612,384,612,344" />
 
 <item itemtype="Connector" uid="Connector-433" startpinid="Node-202-2" endpinid="Lamp-67-lPin" pointList="612,344,524,344" />
@@ -226,8 +228,14 @@
 
 <item itemtype="Connector" uid="Connector-514" startpinid="Node-224-1" endpinid="Potentiometer-35-PinB" pointList="40,144,348,144,348,-116,336,-116" />
 
-<item itemtype="Connector" uid="Connector-521" startpinid="RelaySPST-60-pinP2" endpinid="Lamp-225-rPin" pointList="308,216,492,216" />
-
 <item itemtype="Connector" uid="Connector-522" startpinid="Lamp-225-lPin" endpinid="Node-202-1" pointList="524,216,612,216,612,344" />
+
+<item itemtype="Connector" uid="Connector-529" startpinid="RelaySPST-60-pinP2" endpinid="Switch-226-pinP0" pointList="308,216,416,216" />
+
+<item itemtype="Connector" uid="Connector-530" startpinid="Switch-226-switch0pinN" endpinid="Lamp-225-rPin" pointList="448,216,492,216" />
+
+<item itemtype="Connector" uid="Connector-537" startpinid="RelaySPST-62-pinP2" endpinid="Switch-229-pinP0" pointList="304,344,416,344" />
+
+<item itemtype="Connector" uid="Connector-538" startpinid="Switch-229-switch0pinN" endpinid="Lamp-67-rPin" pointList="448,344,492,344" />
 
 </circuit>
