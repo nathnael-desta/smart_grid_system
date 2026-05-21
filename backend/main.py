@@ -1,20 +1,27 @@
-"""
-FastAPI backend for Smart Power Outage & Grid Health Monitoring System.
-Receives real-time sensor data from ESP32 via WebSocket,
-runs anomaly detection, and can send commands back.
-"""
 from __future__ import annotations
 
 import json
-import asyncio
-from datetime import datetime
-from typing import Optional
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from fastapi.responses import Response
 
-app = FastAPI(title="Grid Health Monitor")
+from .app.auth import current_user, require_admin
+from .app.schema import CustomerCreate, GridState, LoginRequest, PasswordResetConfirm, PasswordResetRequest, SensorReading
+from .app.seed import seed_demo
+from .app.services import (
+    areas_summary,
+    authenticate,
+    confirm_reset,
+    create_customer,
+    csv_export,
+    process_reading,
+    request_reset,
+    system_detail,
+    systems_for_user,
+)
+
+app = FastAPI(title="ELPA Smart Grid AI Platform")
 
 app.add_middleware(
     CORSMiddleware,
@@ -23,142 +30,70 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# --- Data Models ---
-
-class SensorReading(BaseModel):
-    voltage: float
-    current: float
-    temperature: float
-    humidity: float
-    timestamp: Optional[str] = None
-
-
-class GridState(BaseModel):
-    latest: Optional[SensorReading] = None
-    anomaly: bool = False
-    anomaly_reason: str = ""
-    relay1_state: str = "ON"
-    relay2_state: str = "ON"
-    readings_count: int = 0
-
-
 grid = GridState()
 connected_devices: dict[str, WebSocket] = {}
 
-# --- Simple Anomaly Detection ---
 
-VOLTAGE_MIN, VOLTAGE_MAX = 180.0, 260.0
-CURRENT_MAX = 4.5
-TEMP_MAX = 40.0
+@app.on_event("startup")
+def startup() -> None:
+    seed_demo()
 
-def check_anomaly(reading: SensorReading) -> tuple[bool, str]:
-    reasons = []
-    if reading.voltage < VOLTAGE_MIN:
-        reasons.append(f"Under-voltage: {reading.voltage:.1f}V (min {VOLTAGE_MIN}V)")
-    elif reading.voltage > VOLTAGE_MAX:
-        reasons.append(f"Over-voltage: {reading.voltage:.1f}V (max {VOLTAGE_MAX}V)")
-    if reading.current > CURRENT_MAX:
-        reasons.append(f"Over-current: {reading.current:.1f}A (max {CURRENT_MAX}A)")
-    if reading.temperature > TEMP_MAX:
-        reasons.append(f"High temp: {reading.temperature:.1f}°C (max {TEMP_MAX}°C)")
-    if reading.current > CURRENT_MAX and reading.temperature > TEMP_MAX:
-        reasons.append("CRITICAL: Transformer stress — high load + ambient heat")
-    return bool(reasons), "; ".join(reasons)
-
-# --- WebSocket Endpoint ---
-
-@app.websocket("/ws/esp32")
-async def websocket_esp32(ws: WebSocket):
-    await ws.accept()
-    device_id = f"esp32-{id(ws)}"
-    connected_devices[device_id] = ws
-    print(f"[+] Device connected: {device_id}")
-
-    try:
-        while True:
-            raw = await ws.receive_text()
-            try:
-                data = json.loads(raw)
-            except json.JSONDecodeError:
-                parts = raw.strip().split(",")
-                if len(parts) == 4:
-                    data = {
-                        "voltage": float(parts[0]),
-                        "current": float(parts[1]),
-                        "temperature": float(parts[2]),
-                        "humidity": float(parts[3]),
-                    }
-                else:
-                    await ws.send_text(json.dumps({"error": "bad format"}))
-                    continue
-
-            try:
-                reading = SensorReading(
-                    voltage=data["voltage"],
-                    current=data["current"],
-                    temperature=data["temperature"],
-                    humidity=data["humidity"],
-                    timestamp=datetime.now().isoformat(),
-                )
-            except (KeyError, ValueError) as e:
-                print(f"[!] Bad reading data: {e}")
-                await ws.send_text(json.dumps({"error": "bad data"}))
-                continue
-
-            grid.latest = reading
-            grid.readings_count += 1
-
-            is_anomaly, reason = check_anomaly(reading)
-            grid.anomaly = is_anomaly
-            grid.anomaly_reason = reason
-
-            response = {
-                "status": "ok",
-                "readings_count": grid.readings_count,
-                "anomaly": is_anomaly,
-                "reason": reason,
-                "action": "NONE",
-            }
-
-            if is_anomaly and "CRITICAL" in reason:
-                response["action"] = "SHED_ALL"
-                response["relay1"] = "OFF"
-                response["relay2"] = "OFF"
-                response["buzzer"] = 2
-                response["led"] = "RED"
-                grid.relay1_state = "OFF"
-                grid.relay2_state = "OFF"
-                print(f"[RED] CRITICAL → SHED_ALL: {reason}")
-            elif is_anomaly:
-                response["action"] = "SHED_P3"
-                response["relay1"] = "OFF"
-                response["led"] = "YELLOW"
-                grid.relay1_state = "OFF"
-                print(f"[YELLOW] WARNING → SHED_P3: {reason}")
-            else:
-                response["action"] = "NONE"
-                response["led"] = "GREEN"
-                grid.relay1_state = "ON"
-                grid.relay2_state = "ON"
-                print(f"[GREEN] NORMAL")
-
-            await ws.send_text(json.dumps(response))
-
-            if grid.readings_count % 10 == 0:
-                print(f"[i] Reading #{grid.readings_count}: "
-                      f"V={reading.voltage:.1f} I={reading.current:.1f} "
-                      f"T={reading.temperature:.1f} H={reading.humidity:.1f} "
-                      f"{'⚠ ' + reason if is_anomaly else '✓ Normal'}")
-
-    except WebSocketDisconnect:
-        print(f"[-] Device disconnected: {device_id}")
-        connected_devices.pop(device_id, None)
-
-# --- REST Endpoints ---
 
 @app.get("/")
 def root():
-    return {"service": "Grid Health Monitor", "status": "running"}
+    return {"service": "ELPA Smart Grid AI Platform", "status": "running"}
+
+
+@app.post("/auth/login")
+def login(body: LoginRequest):
+    return authenticate(body.email, body.password)
+
+
+@app.get("/auth/me")
+def me(user: dict = Depends(current_user)):
+    return user
+
+
+@app.post("/auth/password-reset/request")
+def password_reset_request(body: PasswordResetRequest):
+    return request_reset(body.email)
+
+
+@app.post("/auth/password-reset/confirm")
+def password_reset_confirm(body: PasswordResetConfirm):
+    return confirm_reset(body.token, body.new_password)
+
+
+@app.post("/admin/customers")
+def admin_create_customer(body: CustomerCreate, user: dict = Depends(require_admin)):
+    return create_customer(
+        body.account_name,
+        body.contact_name,
+        body.phone,
+        body.email,
+        body.password,
+        [item.model_dump() for item in body.systems],
+    )
+
+
+@app.get("/admin/areas")
+def admin_areas(range: str = "daily", user: dict = Depends(require_admin)):
+    return areas_summary(user, range)
+
+
+@app.get("/systems")
+def systems(user: dict = Depends(current_user)):
+    return systems_for_user(user)
+
+
+@app.get("/systems/{system_id}")
+def get_system(system_id: str, range: str = "daily", user: dict = Depends(current_user)):
+    return system_detail(system_id, user, range)
+
+
+@app.get("/systems/{system_id}/export.csv")
+def export_system(system_id: str, range: str = "daily", user: dict = Depends(current_user)):
+    return Response(csv_export(system_id, user, range), media_type="text/csv")
 
 
 @app.get("/status")
@@ -172,3 +107,40 @@ def get_status():
         "readings_count": grid.readings_count,
         "connected_devices": len(connected_devices),
     }
+
+
+@app.websocket("/ws/esp32")
+async def websocket_esp32(ws: WebSocket):
+    await ws.accept()
+    device_id = f"esp32-{id(ws)}"
+    connected_devices[device_id] = ws
+    print(f"[+] Device connected: {device_id}")
+    try:
+        while True:
+            raw = await ws.receive_text()
+            try:
+                data = json.loads(raw)
+            except json.JSONDecodeError:
+                parts = raw.strip().split(",")
+                if len(parts) != 4:
+                    await ws.send_text(json.dumps({"error": "bad format"}))
+                    continue
+                data = {"voltage": float(parts[0]), "current": float(parts[1]), "temperature": float(parts[2]), "humidity": float(parts[3])}
+            try:
+                reading = SensorReading(**data)
+            except Exception as exc:
+                await ws.send_text(json.dumps({"error": f"bad data: {exc}"}))
+                continue
+            response = process_reading(reading.model_dump(), source="live")
+            grid.latest = reading
+            grid.readings_count += 1
+            grid.anomaly = bool(response["anomaly"])
+            grid.anomaly_reason = response["reason"]
+            grid.relay1_state = response["relay1"]
+            grid.relay2_state = response["relay2"]
+            response["readings_count"] = grid.readings_count
+            print(f"[{response['led']}] {response['action']}: {response['reason'] or 'Normal'}")
+            await ws.send_text(json.dumps(response))
+    except WebSocketDisconnect:
+        print(f"[-] Device disconnected: {device_id}")
+        connected_devices.pop(device_id, None)
