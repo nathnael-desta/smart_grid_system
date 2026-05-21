@@ -1,0 +1,254 @@
+from __future__ import annotations
+
+import csv
+import io
+import secrets
+from datetime import datetime, timedelta
+
+from fastapi import HTTPException
+
+from .agent import local_agent_insight, openrouter_summary
+from .analytics import bucket_start, compute_features, health_score, safety_decision
+from .auth import create_token, hash_password, verify_password
+from .config import DEFAULT_SYSTEM_ID
+from .db import get_db, row_to_dict, rows_to_dicts
+
+
+RANGE_DAYS = {"daily": 1, "weekly": 7, "monthly": 30}
+
+
+def authenticate(email: str, password: str) -> dict:
+    with get_db() as db:
+        user = row_to_dict(db.execute("SELECT id,email,password_hash,role,company_id,name FROM users WHERE email=?", (email,)).fetchone())
+    if not user or not verify_password(password, user["password_hash"]):
+        raise HTTPException(401, "Invalid email or password")
+    token = create_token(user)
+    user.pop("password_hash", None)
+    return {"access_token": token, "token_type": "bearer", "user": user}
+
+
+def create_customer(account_name: str, contact_name: str, phone: str, email: str, password: str, systems: list[dict]) -> dict:
+    with get_db() as db:
+        db.execute("INSERT INTO companies(name,contact_name,email,phone) VALUES (?,?,?,?)", (account_name, contact_name, email, phone))
+        company_id = db.execute("SELECT last_insert_rowid()").fetchone()[0]
+        db.execute(
+            "INSERT INTO users(company_id,email,password_hash,role,name) VALUES (?,?,?,?,?)",
+            (company_id, email, hash_password(password), "company", contact_name),
+        )
+        created_systems = []
+        default_area = db.execute("SELECT id FROM areas ORDER BY id LIMIT 1").fetchone()["id"]
+        for item in systems:
+            system_id = item["system_id"].strip()
+            db.execute(
+                "INSERT INTO systems(id,company_id,area_id,name,location_lat,location_lng,status,health_score,installed_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                (
+                    system_id,
+                    company_id,
+                    item.get("area_id") or default_area,
+                    item["name"],
+                    float(item["latitude"]),
+                    float(item["longitude"]),
+                    "NORMAL",
+                    100,
+                    datetime.utcnow().isoformat(timespec="seconds"),
+                ),
+            )
+            for component in [("Priority 3 Water Heater", 3, 0, 2.2, 1.43), ("Priority 2 Cooling Unit", 2, 0, 3.0, 1.95)]:
+                db.execute(
+                    "INSERT INTO load_components(system_id,name,priority,critical,rated_kw,current_kw,state) VALUES (?,?,?,?,?,?,?)",
+                    (system_id, *component, "ON"),
+                )
+            created_systems.append(system_id)
+        return {"id": company_id, "name": account_name, "contact_name": contact_name, "phone": phone, "email": email, "systems": created_systems}
+
+
+def request_reset(email: str) -> dict:
+    token = secrets.token_urlsafe(18)
+    with get_db() as db:
+        db.execute("UPDATE users SET reset_token=? WHERE email=?", (token, email))
+    return {"status": "mock_sent", "reset_token": token}
+
+
+def confirm_reset(token: str, password: str) -> dict:
+    with get_db() as db:
+        row = db.execute("SELECT id FROM users WHERE reset_token=?", (token,)).fetchone()
+        if not row:
+            raise HTTPException(400, "Invalid reset token")
+        db.execute("UPDATE users SET password_hash=?, reset_token=NULL WHERE id=?", (hash_password(password), row["id"]))
+    return {"status": "password_updated"}
+
+
+def get_latest_external(area_id: int) -> dict | None:
+    with get_db() as db:
+        return row_to_dict(db.execute("SELECT * FROM external_signals WHERE area_id=? ORDER BY timestamp DESC LIMIT 1", (area_id,)).fetchone())
+
+
+def process_reading(data: dict, source: str = "live") -> dict:
+    system_id = data.get("system_id") or DEFAULT_SYSTEM_ID
+    timestamp = data.get("timestamp") or datetime.utcnow().isoformat(timespec="seconds")
+    with get_db() as db:
+        system = row_to_dict(db.execute("SELECT * FROM systems WHERE id=?", (system_id,)).fetchone())
+        if not system:
+            system_id = DEFAULT_SYSTEM_ID
+            system = row_to_dict(db.execute("SELECT * FROM systems WHERE id=?", (system_id,)).fetchone())
+        reading = {
+            "system_id": system_id,
+            "timestamp": timestamp,
+            "voltage": float(data["voltage"]),
+            "current": float(data["current"]),
+            "temperature": float(data["temperature"]),
+            "humidity": float(data["humidity"]),
+        }
+        recent = rows_to_dicts(db.execute("SELECT * FROM readings WHERE system_id=? ORDER BY timestamp DESC LIMIT 20", (system_id,)).fetchall())
+        features = compute_features([reading, *recent])
+        safety = safety_decision(reading)
+        score = health_score(reading, features)
+        db.execute(
+            "INSERT INTO readings(system_id,timestamp,voltage,current,temperature,humidity,action,anomaly,reason,health_score,source) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            (system_id, timestamp, reading["voltage"], reading["current"], reading["temperature"], reading["humidity"], safety["action"], int(safety["anomaly"]), safety["reason"], score, source),
+        )
+        status = "CRITICAL" if safety["action"] == "SHED_ALL" else "WARNING" if safety["action"] == "SHED_P3" else "NORMAL"
+        db.execute("UPDATE systems SET status=?, health_score=? WHERE id=?", (status, score, system_id))
+        if safety["action"] == "SHED_ALL":
+            db.execute("UPDATE load_components SET state='OFF', current_kw=0 WHERE system_id=?", (system_id,))
+        elif safety["action"] == "SHED_P3":
+            db.execute("UPDATE load_components SET state=CASE WHEN priority=3 THEN 'OFF' ELSE 'ON' END, current_kw=CASE WHEN priority=3 THEN 0 ELSE rated_kw*0.60 END WHERE system_id=?", (system_id,))
+        else:
+            db.execute("UPDATE load_components SET state='ON', current_kw=rated_kw*0.65 WHERE system_id=?", (system_id,))
+        external = row_to_dict(db.execute("SELECT * FROM external_signals WHERE area_id=? ORDER BY timestamp DESC LIMIT 1", (system["area_id"],)).fetchone())
+        local = local_agent_insight(reading, features, safety, external)
+        insight = openrouter_summary(reading, features, safety, local)
+        db.execute(
+            "INSERT INTO ai_insights(system_id,timestamp,event_type,risk_score,summary,recommendation,source,action) VALUES (?,?,?,?,?,?,?,?)",
+            (system_id, timestamp, insight["event_type"], insight["risk_score"], insight["summary"], insight["recommendation"], insight["source"], safety["action"]),
+        )
+        if safety["anomaly"]:
+            severity = "critical" if safety["action"] == "SHED_ALL" else "warning"
+            db.execute(
+                "INSERT INTO incidents(system_id,started_at,severity,title,description,action) VALUES (?,?,?,?,?,?)",
+                (system_id, timestamp, severity, insight["event_type"].replace("_", " ").title(), safety["reason"], safety["action"]),
+            )
+        for channel in insight["notification_plan"]:
+            db.execute(
+                "INSERT INTO notifications(system_id,timestamp,channel,recipient,message,status) VALUES (?,?,?,?,?,?)",
+                (system_id, timestamp, channel, "operator-demo", insight["summary"], "mock_logged"),
+            )
+    return {
+        "status": "ok",
+        "system_id": system_id,
+        "anomaly": safety["anomaly"],
+        "reason": safety["reason"],
+        "action": safety["action"],
+        "relay1": safety["relay1"],
+        "relay2": safety["relay2"],
+        "led": safety["led"],
+        "decision_source": safety["decision_source"],
+        "health_score": score,
+        "features": features,
+        "ai": insight,
+    }
+
+
+def accessible_system_filter(user: dict) -> tuple[str, tuple]:
+    if user["role"] == "admin":
+        return "1=1", ()
+    return "systems.company_id=?", (user["company_id"],)
+
+
+def systems_for_user(user: dict) -> list[dict]:
+    where, params = accessible_system_filter(user)
+    with get_db() as db:
+        systems = rows_to_dicts(db.execute(
+            f"""
+            SELECT systems.*, companies.name AS company_name, areas.name AS area_name
+            FROM systems
+            JOIN companies ON companies.id=systems.company_id
+            JOIN areas ON areas.id=systems.area_id
+            WHERE {where}
+            ORDER BY systems.id
+            """,
+            params,
+        ).fetchall())
+        for system in systems:
+            latest = row_to_dict(db.execute("SELECT * FROM readings WHERE system_id=? ORDER BY timestamp DESC LIMIT 1", (system["id"],)).fetchone())
+            system["latest_reading"] = latest
+    return systems
+
+
+def system_detail(system_id: str, user: dict, range_name: str = "daily") -> dict:
+    days = RANGE_DAYS.get(range_name, 1)
+    start = bucket_start(days)
+    with get_db() as db:
+        system = row_to_dict(db.execute(
+            "SELECT systems.*, companies.name AS company_name, areas.name AS area_name FROM systems JOIN companies ON companies.id=systems.company_id JOIN areas ON areas.id=systems.area_id WHERE systems.id=?",
+            (system_id,),
+        ).fetchone())
+        if not system:
+            raise HTTPException(404, "System not found")
+        if user["role"] != "admin" and system["company_id"] != user["company_id"]:
+            raise HTTPException(403, "Not allowed")
+        readings = rows_to_dicts(db.execute("SELECT * FROM readings WHERE system_id=? AND timestamp>=? ORDER BY timestamp", (system_id, start)).fetchall())
+        components = rows_to_dicts(db.execute("SELECT * FROM load_components WHERE system_id=? ORDER BY priority DESC", (system_id,)).fetchall())
+        insights = rows_to_dicts(db.execute("SELECT * FROM ai_insights WHERE system_id=? AND timestamp>=? ORDER BY timestamp DESC LIMIT 10", (system_id, start)).fetchall())
+        incidents = rows_to_dicts(db.execute("SELECT * FROM incidents WHERE system_id=? AND started_at>=? ORDER BY started_at DESC LIMIT 10", (system_id, start)).fetchall())
+        notifications = rows_to_dicts(db.execute("SELECT * FROM notifications WHERE system_id=? AND timestamp>=? ORDER BY timestamp DESC LIMIT 10", (system_id, start)).fetchall())
+    features = compute_features(readings)
+    summary = summarize_readings(readings)
+    return {"system": system, "range": range_name, "summary": summary, "readings": readings, "components": components, "features": features, "insights": insights, "incidents": incidents, "notifications": notifications}
+
+
+def areas_summary(user: dict, range_name: str = "daily") -> list[dict]:
+    days = RANGE_DAYS.get(range_name, 1)
+    start = bucket_start(days)
+    with get_db() as db:
+        rows = rows_to_dicts(db.execute(
+            """
+            SELECT areas.*, COUNT(DISTINCT systems.id) AS systems_count,
+                   AVG(readings.voltage) AS avg_voltage, AVG(readings.current) AS avg_current,
+                   AVG(readings.health_score) AS avg_health
+            FROM areas
+            JOIN systems ON systems.area_id=areas.id
+            LEFT JOIN readings ON readings.system_id=systems.id AND readings.timestamp>=?
+            GROUP BY areas.id
+            ORDER BY areas.name
+            """,
+            (start,),
+        ).fetchall())
+    return rows
+
+
+def summarize_readings(readings: list[dict]) -> dict:
+    if not readings:
+        return {
+            "readings_count": 0,
+            "avg_voltage": 0,
+            "avg_current": 0,
+            "avg_temperature": 0,
+            "avg_health": 0,
+            "warning_count": 0,
+            "critical_count": 0,
+            "normal_count": 0,
+        }
+    count = len(readings)
+    warning_count = sum(1 for row in readings if row["action"] == "SHED_P3")
+    critical_count = sum(1 for row in readings if row["action"] == "SHED_ALL")
+    return {
+        "readings_count": count,
+        "avg_voltage": round(sum(float(row["voltage"]) for row in readings) / count, 2),
+        "avg_current": round(sum(float(row["current"]) for row in readings) / count, 2),
+        "avg_temperature": round(sum(float(row["temperature"]) for row in readings) / count, 2),
+        "avg_health": round(sum(float(row["health_score"]) for row in readings) / count, 2),
+        "warning_count": warning_count,
+        "critical_count": critical_count,
+        "normal_count": count - warning_count - critical_count,
+    }
+
+
+def csv_export(system_id: str, user: dict, range_name: str) -> str:
+    detail = system_detail(system_id, user, range_name)
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=["timestamp", "voltage", "current", "temperature", "humidity", "action", "anomaly", "reason", "health_score", "source"])
+    writer.writeheader()
+    for row in detail["readings"]:
+        writer.writerow({key: row.get(key, "") for key in writer.fieldnames})
+    return output.getvalue()
