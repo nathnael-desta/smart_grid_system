@@ -1,25 +1,39 @@
 /*
- * Arduino Mega 2560 Firmware — SimulIDE Version
+ * Arduino Mega 2560 Firmware
  * Smart Power Outage & Grid Health Monitoring System
  *
- * In SimulIDE: potentiometers on A0-A2 simulate sensors.
- * Serial0 (USB) connects via virtual port to the
- * Python bridge, which replaces the ESP32 gateway.
- * Hd44780 LCD shows real-time sensor data and status.
+ * Supports two modes (toggle the #define below):
+ *   SIMULATION: Serial0 talks to SimulIDE bridge (pins 0/1)
+ *   HARDWARE:   Serial1 talks to ESP32 (pins 18/19), Serial0 for USB debug
  */
 
 #include <LiquidCrystal.h>
 
+// ============================================================
+// MODE SELECTION — uncomment ONE of these:
+// ============================================================
+#define MODE_SIMULATION   // SimulIDE: uses Serial0 (pins 0/1)
+// #define MODE_HARDWARE  // Real hardware: uses Serial1 (pins 18/19) to ESP32
+// ============================================================
+
+#ifdef MODE_HARDWARE
+  #define ESP_SERIAL Serial1
+  #define ESP_BAUD   9600
+#else
+  #define ESP_SERIAL Serial
+  #define ESP_BAUD   9600
+#endif
+
 // --- Pin Definitions ---
-#define VOLT_POT_PIN  A0    // Potentiometer simulating ZMPT101B
-#define CURR_POT_PIN  A1    // Potentiometer simulating ACS712
-#define TEMP_POT_PIN  A2    // Potentiometer simulating DHT11 temp
-#define RELAY1_PIN    7     // Relay Ch1: Priority 3 load (e.g. water heater)
-#define RELAY2_PIN    8     // Relay Ch2: Priority 2 load (e.g. AC unit)
-#define LED_R_PIN     9     // RGB red pin
-#define LED_G_PIN     10    // RGB green pin
-#define LED_B_PIN     11    // RGB blue pin
-#define BUZZER_PIN    12    // Active buzzer
+#define VOLT_POT_PIN  A0
+#define CURR_POT_PIN  A1
+#define TEMP_POT_PIN  A2
+#define RELAY1_PIN    7
+#define RELAY2_PIN    8
+#define LED_R_PIN     9
+#define LED_G_PIN     10
+#define LED_B_PIN     11
+#define BUZZER_PIN    12
 
 // LCD pins: RS=2, EN=3, D4=4, D5=5, D6=6, D7=13
 #define LCD_RS  2
@@ -50,7 +64,6 @@ float lastTemp = 0;
 void updateLCD() {
   lcd.clear();
 
-  // Line 1: sensor readings
   lcd.setCursor(0, 0);
   lcd.print("V:");
   lcd.print(lastVoltage, 0);
@@ -59,7 +72,6 @@ void updateLCD() {
   lcd.print(" T:");
   lcd.print(lastTemp, 0);
 
-  // Line 2: state and relay status
   lcd.setCursor(0, 1);
   lcd.print(currentState);
   lcd.print(" ");
@@ -85,7 +97,7 @@ void setLED(const char* color) {
   }
 }
 
-// --- Process Commands from Bridge ---
+// --- Process Commands ---
 void processCommand(String cmd) {
   cmd.trim();
   if (cmd == "CMD:SHED_ALL") {
@@ -133,6 +145,14 @@ void processCommand(String cmd) {
 
 void setup() {
   Serial.begin(9600);
+#ifdef MODE_HARDWARE
+  Serial1.begin(ESP_BAUD);
+  Serial.println("=== Grid Health Monitor - Mega (HARDWARE) ===");
+  Serial.println("Serial1 -> ESP32, Serial0 -> USB Debug");
+#else
+  Serial.println("=== Grid Health Monitor - Mega (SIMULATION) ===");
+#endif
+  Serial.println("Sensor inputs: A0=Voltage, A1=Current, A2=Temperature");
 
   lcd.begin(16, 2);
   lcd.print("Grid Monitor");
@@ -149,12 +169,6 @@ void setup() {
   digitalWrite(RELAY1_PIN, LOW);
   digitalWrite(RELAY2_PIN, LOW);
   setLED("GREEN");
-
-  Serial.println("=== Grid Health Monitor - Mega (SimulIDE) ===");
-  Serial.println("Turn potentiometers to change sensor values:");
-  Serial.println("  A0 = Voltage (150-280V)");
-  Serial.println("  A1 = Current (0-8A)");
-  Serial.println("  A2 = Temperature (15-55C)");
 
   delay(1000);
   currentState = "NORM";
@@ -190,6 +204,18 @@ void loop() {
     lastTemp        = map(rawT, 0, 1023, 150, 550) / 10.0;
     float humidity   = 60.0;
 
+    // Send CSV to bridge/ESP32
+    ESP_SERIAL.print(lastVoltage, 1);
+    ESP_SERIAL.print(",");
+    ESP_SERIAL.print(lastCurrent, 1);
+    ESP_SERIAL.print(",");
+    ESP_SERIAL.print(lastTemp, 1);
+    ESP_SERIAL.print(",");
+    ESP_SERIAL.println(humidity, 1);
+
+#ifdef MODE_HARDWARE
+    // Echo to USB debug
+    Serial.print("[TX1] ");
     Serial.print(lastVoltage, 1);
     Serial.print(",");
     Serial.print(lastCurrent, 1);
@@ -197,16 +223,21 @@ void loop() {
     Serial.print(lastTemp, 1);
     Serial.print(",");
     Serial.println(humidity, 1);
+#endif
 
     updateLCD();
   }
 
   // Read only the latest command, discard stale buffered ones
   String cmd = "";
-  while (Serial.available()) {
-    cmd = Serial.readStringUntil('\n');
+  while (ESP_SERIAL.available()) {
+    cmd = ESP_SERIAL.readStringUntil('\n');
   }
   if (cmd.length() > 0) {
+#ifdef MODE_HARDWARE
+    Serial.print("[RX1] ");
+    Serial.println(cmd);
+#endif
     processCommand(cmd);
   }
 }
