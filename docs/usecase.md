@@ -1,858 +1,443 @@
-## Product description
+# ELPA Smart Grid AI Platform Use Cases
 
-Your product is a **smart AC power protection and load-shedding controller**.
+## Product Description
 
-It measures:
+The product is an **AI-assisted smart grid monitoring and load-control platform** for ELPA-managed deployments.
 
-```text
-1. AC mains voltage
-2. Total load current
-```
-
-Then it controls relays/contactors to disconnect loads in stages:
-
-```text
-Normal condition          → all loads ON
-Moderate abnormality      → non-critical loads OFF
-Severe abnormality        → all loads OFF
-Stable recovery condition → reconnect loads after delay
-```
-
-It is useful because **fuses and breakers only respond mainly to excessive current**. Your system can also respond to **low voltage, high voltage, unstable supply, overload trends, and load priority**.
-
----
-
-# 1. Home appliance protection
-
-## Use case
-
-Protect household appliances from bad mains conditions.
-
-## Example loads
-
-Critical:
-
-```text
-Fridge
-Router
-Security system
-Small medical device
-```
-
-Non-critical:
-
-```text
-TV
-Iron
-Heater
-Fan
-Chargers
-Decorative lighting
-```
-
-## Problem
-
-In many places, mains voltage may fluctuate:
-
-```text
-Normal: 220 V
-Low:    160–190 V
-High:   250–270 V
-```
-
-Low voltage can overheat motors and compressors. High voltage can damage power supplies, chargers, LED drivers, and control boards.
-
-## Product behavior
-
-```text
-Voltage 210–240 V and current normal:
-    Keep all loads ON
-
-Voltage drops below warning limit, e.g. 190 V:
-    Turn OFF non-critical loads
-
-Voltage drops below critical limit, e.g. 170 V:
-    Turn OFF everything
-
-Voltage rises above warning limit, e.g. 245 V:
-    Turn OFF non-critical loads
-
-Voltage rises above critical limit, e.g. 260 V:
-    Turn OFF everything
-```
-
-## Value
-
-This can reduce damage from sustained voltage problems. It is especially useful for appliances with compressors, motors, or sensitive electronics.
-
-## Important limitation
-
-It will not protect against very fast lightning surges. For that, you still need surge protection.
-
----
-
-# 2. Overload prevention for shared power lines
-
-## Use case
-
-Prevent too many devices from drawing excessive current from one outlet, extension line, inverter, generator, or branch circuit.
-
-## Problem
-
-If several devices are connected to one supply line:
-
-```text
-Heater + iron + kettle + fan + charger
-```
-
-the current can become too high.
-
-Example:
-
-```text
-Heater:  8 A
-Iron:    5 A
-Kettle:  7 A
-Fan:     0.5 A
-
-Total:   20.5 A
-```
-
-If the wiring, plug, or relay is rated for 10 A or 16 A, this is unsafe.
-
-## Product behavior
-
-```text
-Current below limit:
-    Keep everything ON
-
-Current above warning limit:
-    Turn OFF non-critical loads
-
-Current above critical limit:
-    Turn OFF all outputs
-```
-
-## Value
-
-This helps prevent overheating before the situation becomes dangerous.
-
-## Difference from fuse
-
-A fuse/breaker trips only when current exceeds its trip behavior. Your controller can act earlier and selectively:
-
-```text
-Fuse/breaker:
-    Everything OFF after excessive fault current
-
-Your controller:
-    Non-critical loads OFF before severe overload
-```
-
-Your system is smarter, but the fuse/breaker is still mandatory.
-
----
-
-# 3. Priority-based load shedding
-
-## Use case
-
-Keep important devices running by disconnecting less important ones first.
-
-## Example
-
-A small power system has limited capacity:
-
-```text
-Maximum safe current: 10 A
-```
-
-Connected equipment:
-
-```text
-Critical:
-- Router
-- Medical device
-- Fridge
-
-Non-critical:
-- TV
-- Heater
-- Extra lighting
-- Phone chargers
-```
-
-When current gets high, your controller removes the non-critical loads.
-
-## Product behavior
-
-```text
-Total current normal:
-    Critical ON
-    Non-critical ON
-
-Total current too high:
-    Critical ON
-    Non-critical OFF
-
-Total current dangerously high:
-    Critical OFF
-    Non-critical OFF
-```
-
-## Value
-
-This is useful where power capacity is limited:
-
-```text
-Small homes
-Labs
-Workshops
-Generators
-Solar inverter systems
-UPS-fed systems
-Temporary power setups
-```
-
-The main benefit is not only protection. It is **intelligent prioritization**.
-
----
-
-# 4. Protection for generator-powered systems
-
-## Use case
-
-Protect loads connected to a small generator.
-
-## Problem
-
-Small generators often experience:
-
-```text
-Voltage sag under heavy load
-Frequency instability
-Overload
-Startup surges
-```
-
-When too many devices are connected, generator voltage may drop. Some equipment may malfunction or draw more current.
-
-## Product behavior
-
-```text
-Generator voltage stable:
-    All loads ON
-
-Voltage drops when heavy load starts:
-    Turn OFF non-critical loads
-
-Voltage remains bad:
-    Turn OFF all loads
-
-Voltage returns stable:
-    Wait for recovery delay
-    Reconnect loads gradually
-```
-
-## Value
-
-Your product can stop users from overloading a generator and can prevent sensitive devices from operating under poor voltage conditions.
-
-## Advanced improvement
-
-Add staged reconnection:
-
-```text
-Step 1: critical loads ON
-Wait 5 seconds
-Step 2: low-power non-critical loads ON
-Wait 5 seconds
-Step 3: high-power loads ON only if current remains safe
-```
-
-This avoids all devices restarting at the same time.
-
----
-
-# 5. Protection for inverter or solar backup systems
-
-## Use case
-
-Manage loads connected to a solar inverter, battery inverter, or UPS output.
-
-## Problem
-
-Inverter systems have limited output capacity. Overloading them can cause shutdowns, overheating, or repeated restart cycles.
-
-## Product behavior
-
-```text
-Current near inverter limit:
-    Disconnect non-critical loads
-
-Voltage drops under load:
-    Disconnect non-critical loads
-
-Severe abnormal condition:
-    Disconnect everything
-
-Stable again:
-    Reconnect after delay
-```
-
-## Value
-
-This protects the inverter and helps keep essential devices running longer.
-
-## Example
-
-```text
-Battery/inverter output is weak
-Non-critical loads are removed
-Critical loads stay powered
-```
-
-This is useful for:
-
-```text
-Solar backup systems
-Small UPS systems
-Off-grid cabins
-Emergency power systems
-```
-
----
-
-# 6. Brownout protection for motors and compressors
-
-## Use case
-
-Protect devices that are damaged by low voltage.
-
-## Example devices
-
-```text
-Fridge
-Freezer
-Air conditioner
-Water pump
-Compressor
-Fan motor
-```
-
-## Problem
-
-When voltage is too low, motors may fail to start properly or may draw high current. This causes heating.
-
-Example:
-
-```text
-Normal supply: 220 V
-Brownout:      160 V
-```
-
-A motor may stall or run inefficiently.
-
-## Product behavior
-
-```text
-Voltage below safe motor limit:
-    Turn OFF motor load
-
-Voltage returns:
-    Wait 3–5 minutes
-    Reconnect motor load
-```
-
-## Value
-
-This can reduce compressor/motor damage.
-
-## Critical feature
-
-For compressor loads, add a restart delay:
-
-```text
-After turning OFF fridge/AC/compressor:
-    Wait 3–5 minutes before turning ON again
-```
-
-This prevents rapid cycling, which can damage compressors.
-
----
-
-# 7. Lab equipment protection
-
-## Use case
-
-Protect electronics lab benches or school lab equipment.
-
-## Problem
-
-Students or users may connect too many loads, short something, or operate equipment during unstable mains conditions.
-
-## Product behavior
-
-```text
-Current slightly too high:
-    Disconnect accessory outlets
-
-Voltage abnormal:
-    Disconnect sensitive equipment
-
-Severe current spike:
-    Disconnect all controlled outputs
-```
-
-## Value
-
-This is useful in:
-
-```text
-Electronics labs
-University teaching labs
-Repair benches
-Maker spaces
-Workshops
-```
-
-The controller can display:
+Each physical unit monitors a local electrical system and sends live telemetry to the platform:
 
 ```text
 Voltage
 Current
-Power estimate
-Status: Normal / Warning / Critical
-Which relay is ON/OFF
-Fault reason
+Temperature
+Humidity
+Relay/load state
+System health
 ```
 
-## Important limitation
+The platform stores live and historical readings, shows systems on a map, provides customer-specific dashboards, detects abnormal grid behavior, and produces AI-assisted explanations and recommendations. Relay decisions are enforced by a deterministic safety governor, while the AI layer performs risk scoring, event interpretation, forecasting, and notification planning.
 
-It does not replace a bench fuse, breaker, RCD/GFCI, or emergency stop.
-
----
-
-# 8. Smart extension board / smart distribution box
-
-## Use case
-
-Turn the project into a controlled power strip or mini distribution board.
-
-## Structure
+Current demo hardware/simulation uses two relay-controlled loads:
 
 ```text
-Input mains
-   ↓
-Fuse/breaker
-   ↓
-Current sensor on Live
-   ↓
-Multiple relay outputs
-        ├── Critical output
-        ├── Non-critical output 1
-        ├── Non-critical output 2
-        └── High-power output
-```
-
-Voltage sensor goes across:
-
-```text
-Live ↔ Neutral
-```
-
-## Product behavior
-
-```text
-Outlet group 1: always highest priority
-Outlet group 2: switched off during warning
-Outlet group 3: switched off first
-```
-
-## Value
-
-This becomes more useful than a normal extension board because it can automatically protect and prioritize loads.
-
----
-
-# 9. Rural or weak-grid protection
-
-## Use case
-
-Protect appliances in areas where grid quality is poor.
-
-## Problem
-
-Weak grids may have:
-
-```text
-Low voltage at peak demand
-Sudden high voltage
-Repeated outages
-Unstable reconnection
-Overloaded local transformers
-```
-
-## Product behavior
-
-```text
-Supply unstable:
-    Disconnect loads
-
-Supply returns:
-    Wait until voltage is stable for 30–120 seconds
-
-Then:
-    Reconnect loads in stages
-```
-
-## Value
-
-This protects appliances from unstable reconnection events and repeated on/off cycling.
-
-## Example
-
-When power returns after outage, voltage may be unstable for a short time. Your product can wait before reconnecting equipment.
-
----
-
-# 10. Small business equipment protection
-
-## Use case
-
-Protect equipment in small shops, kiosks, offices, clinics, or small server/network rooms.
-
-## Example loads
-
-```text
-Point-of-sale machine
-Router
-Mini fridge
-Lights
-Computer
-Printer
-Security camera system
-```
-
-## Product behavior
-
-```text
-Voltage/current normal:
-    All loads ON
-
-Current high:
-    Turn OFF printer/heater/non-essential outputs
-
-Voltage bad:
-    Keep only essential loads ON or disconnect all
-```
-
-## Value
-
-This reduces downtime and prevents unnecessary damage to electronics.
-
-For small businesses, the key value is:
-
-```text
-Less equipment damage
-Less unexpected shutdown
-Better control over limited power capacity
+Relay 1: Priority 3 load, shed first
+Relay 2: Priority 2 load, shed during critical events
 ```
 
 ---
 
-# 11. Fault diagnosis and monitoring
+## Primary Users
 
-## Use case
+### ELPA Admin
 
-Use the product as a diagnostic tool, not only a protection device.
+The admin manages all customer accounts and all deployed systems.
 
-## Measurements
-
-It can show:
+Admin can:
 
 ```text
-Mains voltage
-Load current
-Estimated power
-Peak current
-Minimum voltage
-Maximum voltage
-Fault history
-Relay state
+Log in
+Create customer accounts
+Attach one or more systems to a customer
+Place each system on a map
+Search systems by ID/name/area
+Select a system from the map or side pane
+View live and historical telemetry
+View area-wide health trends
+View AI insights and mock alerts
 ```
 
-## Example events
+### Customer / Company Account
+
+The customer monitors only systems assigned to their account.
+
+Customer can:
 
 ```text
-12:01 — Voltage dropped to 178 V
-12:02 — Non-critical relay OFF
-12:05 — Voltage recovered to 218 V
-12:07 — Non-critical relay ON
-```
-
-## Value
-
-This helps identify whether problems are caused by:
-
-```text
-Grid voltage fluctuation
-Too many devices connected
-One device drawing excessive current
-Generator/inverter weakness
-Loose connection or bad wiring
-```
-
-This is useful for troubleshooting.
-
----
-
-# 12. Educational demonstration product
-
-## Use case
-
-Demonstrate voltage, current, power, overload, and protection concepts.
-
-## Concepts demonstrated
-
-```text
-AC voltage measurement
-Current measurement
-RMS calculation
-Relay control
-Load shedding
-Overvoltage protection
-Undervoltage protection
-Overcurrent protection
-Control thresholds
-Hysteresis
-Safety systems
-```
-
-## Value
-
-It is a good engineering project because it combines:
-
-```text
-Power electronics
-Embedded systems
-Sensors
-Control logic
-Electrical safety
-Real-world protection behavior
+Log in
+Reset password through the mock flow
+See their own systems in the left pane and on the map
+Select a system from the map or side pane
+View system health, readings, trends, relay state, and AI insights
+Export readings to CSV
 ```
 
 ---
 
-# Product behavior examples
+## Use Case 1: Admin Creates A Customer With Multiple Systems
 
-## Scenario 1: Too many devices connected
+### Goal
+
+Allow ELPA to onboard a customer and register all monitoring units installed for that customer.
+
+### Flow
 
 ```text
-Voltage: 220 V
-Current: rises from 5 A to 13 A
-Warning limit: 10 A
-Critical limit: 15 A
+1. Admin logs in.
+2. Admin opens "New customer".
+3. Admin enters:
+   - Account name
+   - Contact name
+   - Phone number
+   - Alert email
+4. Admin adds one or more systems.
+5. For each system, admin enters:
+   - System ID
+   - System name
+   - Latitude
+   - Longitude
+   - Optional area
+6. Admin can also click the mini map picker to set coordinates.
+7. Platform creates the customer account and links systems to that customer.
 ```
 
-Action:
+### Value
+
+ELPA can model real deployments where one customer may have several physical monitoring units across branches, buildings, factories, or substations.
+
+---
+
+## Use Case 2: Map-Based System Selection
+
+### Goal
+
+Make the map the main way to locate and open monitored systems.
+
+### Admin Behavior
 
 ```text
-13 A detected
-→ turn OFF non-critical loads
-→ current drops to 7 A
-→ critical loads continue running
+Admin starts on a map-first interface.
+Left pane lists all accessible systems.
+Right side shows a large map with all deployments.
+Admin clicks a marker or a side-pane system.
+The selected system dashboard opens below the map.
 ```
 
-Result:
+### Customer Behavior
 
 ```text
-System avoids full shutdown
-Wiring and supply are less stressed
+Customer starts on the same map-first interface.
+Left pane lists only that customer's systems.
+Map shows only that customer's systems.
+Customer clicks a marker or side-pane system.
+The selected system dashboard opens below the map.
+```
+
+### Value
+
+This mirrors dispatch and ride-style location selection: operators use geography first, then inspect the selected asset.
+
+---
+
+## Use Case 3: Live Hardware Or Simulation Monitoring
+
+### Goal
+
+Prove that the physical/simulated unit sends live readings and that the platform updates in near real time.
+
+### Flow
+
+```text
+1. SimulIDE or real hardware reads voltage/current/temperature/humidity.
+2. Mega sends CSV readings.
+3. Bridge or ESP32 forwards readings to FastAPI over WebSocket.
+4. Backend stores readings in SQLite.
+5. Dashboard refreshes selected-system telemetry.
+6. Graphs and health values change as sensor values change.
+```
+
+### Demo Behavior
+
+When pots are changed in simulation:
+
+```text
+Voltage line moves
+Current line moves
+Temperature line moves
+Health score changes
+AI risk changes
+Relay decision changes
+Normal/warning/critical graph stages update
 ```
 
 ---
 
-## Scenario 2: Severe overload
+## Use Case 4: Safety-Governed Load Shedding
+
+### Goal
+
+Protect equipment and reduce electrical stress using deterministic relay actions.
+
+### Decision States
 
 ```text
-Voltage: 215 V
-Current: 18 A
-Critical limit: 15 A
+NORMAL:
+    Relay 1 ON
+    Relay 2 ON
+
+WARNING / SHED_P3:
+    Relay 1 OFF
+    Relay 2 ON
+
+CRITICAL / SHED_ALL:
+    Relay 1 OFF
+    Relay 2 OFF
 ```
 
-Action:
+### Trigger Examples
 
 ```text
-Turn OFF all relays
-Show fault: CRITICAL OVERCURRENT
-Require manual reset or timed recovery
+Under-voltage
+Over-voltage
+Over-current
+High temperature
+High current + high temperature transformer stress
 ```
 
-Result:
+### Important Safety Positioning
+
+The AI layer does not directly trip relays. The deterministic safety governor produces the final relay command. AI explains, forecasts, scores risk, recommends action, and plans alerts.
+
+---
+
+## Use Case 5: AI-Assisted Grid Health Interpretation
+
+### Goal
+
+Make the system smarter than simple threshold alarms by using history, equipment context, and mocked external data.
+
+### Inputs Used By The AI Layer
 
 ```text
-Stops dangerous overload condition
+Latest readings
+Historical readings
+Voltage fluctuation
+Current ramp rate
+Temperature rise rate
+Predicted current
+System location
+Mocked area demand
+Mocked weather
+Mocked tariff level
+Mocked outage risk
+```
+
+### AI Outputs
+
+```text
+Risk percentage
+Plain-language risk label
+Event type
+Short summary
+Recommendation
+Mock notification plan
+Optional OpenRouter-generated summary
+```
+
+### Example
+
+```text
+Input:
+    Current is rising
+    Temperature is above threshold
+    Area demand is high
+
+Output:
+    Event: critical transformer stress
+    Risk: critical
+    Recommendation: keep non-essential loads disconnected until stable
 ```
 
 ---
 
-## Scenario 3: Low voltage
+## Use Case 6: Customer System Dashboard
+
+### Goal
+
+Show all operational information for the selected system.
+
+### Dashboard Sections
 
 ```text
-Voltage drops from 220 V to 175 V
-Current increases
+Range metrics: daily / weekly / monthly
+Telemetry graph: voltage, current, temperature
+Colored state strip: normal, warning, critical
+Safety governor decision
+Power availability checking
+Relay state tiles
+Load/component power consumption
+AI insight card
+Mock notification card
+CSV export
 ```
 
-Action:
+### Value
+
+Customers can understand system health without reading backend logs or raw sensor values.
+
+---
+
+## Use Case 7: Daily, Weekly, And Monthly Reports
+
+### Goal
+
+Let admin and customers inspect different time ranges.
+
+### Range Selector Changes
 
 ```text
-Turn OFF non-critical loads
-If voltage remains below critical threshold:
-    turn OFF everything
+Summary metrics
+Telemetry graph
+Normal/warning/critical counts
+AI insight history
+Notification history
+Incident history
+Area averages
+CSV export
 ```
 
-Result:
+### Value
+
+Daily view helps with live diagnosis. Weekly and monthly views help with trends, repeated faults, and planning.
+
+---
+
+## Use Case 8: Area-Wide Admin Monitoring
+
+### Goal
+
+Give ELPA a regional view of deployed systems.
+
+### Admin Can See
 
 ```text
-Protects motors, compressors, and electronics from brownout operation
+Area name
+Number of systems
+Average voltage
+Average current
+Average health
+Map distribution
+```
+
+### Value
+
+This helps identify whether a problem is local to one customer/system or shared across an area.
+
+---
+
+## Use Case 9: Mock Alerts And Future Real Notifications
+
+### Goal
+
+Show how the platform would notify people when AI/safety logic detects important events.
+
+### Current Demo
+
+The platform logs mock notifications:
+
+```text
+In-app alert
+Mock SMS
+Mock call
+```
+
+The customer's email is stored because it will be used for real alerts later.
+
+### Future Production Behavior
+
+```text
+Email alerts
+SMS alerts
+Voice call escalation
+Operator acknowledgement
+Delivery status
+Escalation policy
 ```
 
 ---
 
-## Scenario 4: High voltage
+## Use Case 10: CSV Export For Customer Reporting
+
+### Goal
+
+Allow customers to export system readings.
+
+### Export Includes
 
 ```text
-Voltage rises to 265 V
+Timestamp
+Voltage
+Current
+Temperature
+Humidity
+Action
+Anomaly flag
+Reason
+Health score
+Source
 ```
 
-Action:
+### Value
 
-```text
-Immediate disconnect
-Wait until voltage returns to safe range
-Reconnect after delay
-```
-
-Result:
-
-```text
-Protects devices from sustained overvoltage
-```
+Customers can share reports with maintenance teams, managers, or ELPA support.
 
 ---
 
-## Scenario 5: Unstable power return after outage
+## Use Case 11: Simulation-Based Evaluation
+
+### Goal
+
+Demonstrate the product without needing many physical units.
+
+### What Is Real In The Demo
 
 ```text
-Power returns
-Voltage jumps: 150 V → 230 V → 180 V → 220 V
+Live telemetry path
+Backend storage
+Safety decisions
+Relay commands
+Dashboard updates
+AI insight generation
+Customer/admin role separation
 ```
 
-Action:
+### What Is Mocked
 
 ```text
-Keep relays OFF
-Wait until voltage is stable for 60 seconds
-Reconnect critical loads first
-Reconnect non-critical loads later
+Additional deployed systems
+Historical data
+Weather/demand/tariff/outage inputs
+SMS/call/email delivery
+Future OpenRouter connection
 ```
 
-Result:
+### Value
 
-```text
-Prevents repeated equipment cycling
-```
+Evaluators can see the complete product behavior even though only one physical/simulated hardware unit exists.
 
 ---
 
-# What this product does better than a fuse
+## Final Product Statement
 
-| Feature                    | Fuse/Breaker |                          Your product |
-| -------------------------- | -----------: | ------------------------------------: |
-| Overcurrent protection     |          Yes | Yes, but should not be primary safety |
-| Short-circuit protection   |          Yes |          No, not reliably fast enough |
-| Undervoltage protection    |           No |                                   Yes |
-| Overvoltage protection     |           No |                                   Yes |
-| Load prioritization        |           No |                                   Yes |
-| Automatic staged shutdown  |           No |                                   Yes |
-| Automatic delayed restart  |           No |                                   Yes |
-| Fault display/logging      |           No |                                   Yes |
-| Surge/lightning protection |           No |                     No, needs SPD/MOV |
-
-The correct product positioning is:
-
-```text
-Fuse/breaker protects wiring from dangerous fault current.
-Your product protects equipment from bad supply conditions and manages loads intelligently.
-```
+> ELPA Smart Grid AI Platform is a map-based monitoring and load-control system that lets ELPA manage customer deployments, monitor live and historical electrical health, detect voltage/current/temperature anomalies, explain risk with an AI-assisted agent, and enforce safe staged relay actions through a deterministic safety governor.
 
 ---
 
-# Best final product use-case statement
+## What The Product Is Not
 
-Your product can be described as:
-
-> A smart AC power monitoring and protection unit that measures mains voltage and load current, detects unsafe electrical conditions, and automatically disconnects non-critical or all loads through relays to protect equipment and prevent overload.
-
-A more polished version:
-
-> The system provides staged load shedding and appliance protection for homes, labs, generators, inverters, and weak-grid environments by monitoring real-time voltage and current and disconnecting loads when operating conditions become unsafe.
-
----
-
-# Must-have protection logic
-
-For a real version, include:
+The system is not a replacement for:
 
 ```text
-1. Overvoltage trip
-2. Undervoltage trip
-3. Overcurrent warning
-4. Overcurrent critical trip
-5. Non-critical load shedding
-6. Full shutdown
-7. Recovery delay
-8. Hysteresis
-9. Manual reset for severe faults
-10. Fault display/logging
+Fuses
+Breakers
+RCD/GFCI protection
+Surge protection
+Certified industrial protection relays
+Proper electrical enclosure and wiring practices
 ```
 
-Example state machine:
+The correct positioning is:
 
 ```text
-NORMAL
-  ↓
-WARNING
-  ↓
-LOAD_SHED
-  ↓
-CRITICAL_SHUTDOWN
-  ↓
-RECOVERY_WAIT
-  ↓
-NORMAL
+Primary safety devices protect wiring and people.
+This platform monitors system health, manages prioritized loads, stores telemetry, and helps operators understand and respond to electrical stress.
 ```
-
----
-
-# Major safety warning for product design
-
-Your Arduino should not be the only safety protection.
-
-You still need:
-
-```text
-Fuse or MCB upstream
-Proper AC-rated relay/contactors
-Insulated enclosure
-Correct wire gauge
-Voltage sensor across Live-Neutral
-Current sensor in series with Live
-No mains wiring on breadboard
-Low-voltage and high-voltage separation
-RCD/GFCI where appropriate
-Surge protection if needed
-```
-
-The product is useful, but it should be marketed as a **monitoring, protection, and smart load-control system**, not as a replacement for fuses, breakers, or surge protection.

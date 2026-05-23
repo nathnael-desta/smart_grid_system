@@ -3,25 +3,52 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from statistics import mean, pstdev
 
-VOLTAGE_MIN, VOLTAGE_MAX = 180.0, 260.0
-CURRENT_MAX = 4.5
-TEMP_MAX = 40.0
+DEFAULT_LIMITS = {
+    "voltage_min": 180.0,
+    "voltage_max": 260.0,
+    "current_max": 4.5,
+    "temperature_max": 40.0,
+}
+
+CURRENT_DERATING_START_TEMP = 30.0
+CURRENT_DERATING_FULL_TEMP = 45.0
+CURRENT_DERATING_MIN_FACTOR = 0.70
 
 
-def safety_decision(reading: dict) -> dict:
+def normalized_limits(limits: dict | None = None) -> dict:
+    merged = {**DEFAULT_LIMITS, **(limits or {})}
+    return {key: float(value) for key, value in merged.items()}
+
+
+def effective_limits_for_temperature(limits: dict, temperature: float) -> dict:
+    effective = dict(limits)
+    if temperature <= CURRENT_DERATING_START_TEMP:
+        effective["current_max"] = limits["current_max"]
+        return effective
+
+    temp_span = CURRENT_DERATING_FULL_TEMP - CURRENT_DERATING_START_TEMP
+    heat_ratio = min(1.0, (temperature - CURRENT_DERATING_START_TEMP) / temp_span)
+    derating_factor = 1.0 - ((1.0 - CURRENT_DERATING_MIN_FACTOR) * heat_ratio)
+    effective["current_max"] = round(limits["current_max"] * derating_factor, 3)
+    return effective
+
+
+def safety_decision(reading: dict, limits: dict | None = None) -> dict:
+    limits = normalized_limits(limits)
+    effective_limits = effective_limits_for_temperature(limits, float(reading["temperature"]))
     reasons: list[str] = []
     voltage = float(reading["voltage"])
     current = float(reading["current"])
     temp = float(reading["temperature"])
-    if voltage < VOLTAGE_MIN:
-        reasons.append(f"Under-voltage: {voltage:.1f}V (min {VOLTAGE_MIN}V)")
-    elif voltage > VOLTAGE_MAX:
-        reasons.append(f"Over-voltage: {voltage:.1f}V (max {VOLTAGE_MAX}V)")
-    if current > CURRENT_MAX:
-        reasons.append(f"Over-current: {current:.1f}A (max {CURRENT_MAX}A)")
-    if temp > TEMP_MAX:
-        reasons.append(f"High temp: {temp:.1f}C (max {TEMP_MAX}C)")
-    critical = current > CURRENT_MAX and temp > TEMP_MAX
+    if voltage < limits["voltage_min"]:
+        reasons.append(f"Under-voltage: {voltage:.1f}V (min {limits['voltage_min']}V)")
+    elif voltage > limits["voltage_max"]:
+        reasons.append(f"Over-voltage: {voltage:.1f}V (max {limits['voltage_max']}V)")
+    if current > effective_limits["current_max"]:
+        reasons.append(f"Over-current: {current:.1f}A (max {effective_limits['current_max']}A at {temp:.1f}C)")
+    if temp > limits["temperature_max"]:
+        reasons.append(f"High temp: {temp:.1f}C (max {limits['temperature_max']}C)")
+    critical = current > effective_limits["current_max"] and temp > limits["temperature_max"]
     if critical:
         reasons.append("CRITICAL: Transformer stress - high load + ambient heat")
     if critical:
@@ -38,6 +65,8 @@ def safety_decision(reading: dict) -> dict:
         "relay1": relay1,
         "relay2": relay2,
         "decision_source": "safety_governor",
+        "limits": limits,
+        "effective_limits": effective_limits,
     }
 
 
@@ -67,33 +96,37 @@ def compute_features(readings: list[dict]) -> dict:
     }
 
 
-def health_score(reading: dict | None, features: dict | None = None) -> int:
+def health_score(reading: dict | None, features: dict | None = None, limits: dict | None = None) -> int:
     if not reading:
         return 100
+    limits = normalized_limits(limits)
     features = features or {}
     score = 100
     voltage = float(reading["voltage"])
     current = float(reading["current"])
     temp = float(reading["temperature"])
-    if voltage < VOLTAGE_MIN:
-        score -= min(35, int((VOLTAGE_MIN - voltage) / 2))
-    if voltage > VOLTAGE_MAX:
-        score -= min(35, int((voltage - VOLTAGE_MAX) / 2))
-    if current > CURRENT_MAX:
-        score -= min(35, int((current - CURRENT_MAX) * 12))
-    if temp > TEMP_MAX:
-        score -= min(30, int((temp - TEMP_MAX) * 3))
+    effective_limits = effective_limits_for_temperature(limits, temp)
+    if voltage < limits["voltage_min"]:
+        score -= min(35, int((limits["voltage_min"] - voltage) / 2))
+    if voltage > limits["voltage_max"]:
+        score -= min(35, int((voltage - limits["voltage_max"]) / 2))
+    if current > effective_limits["current_max"]:
+        score -= min(35, int((current - effective_limits["current_max"]) * 12))
+    if temp > limits["temperature_max"]:
+        score -= min(30, int((temp - limits["temperature_max"]) * 3))
     score -= min(15, int(float(features.get("voltage_fluctuation", 0)) / 2))
     return max(0, min(100, score))
 
 
-def risk_score(reading: dict, features: dict) -> float:
+def risk_score(reading: dict, features: dict, limits: dict | None = None) -> float:
+    limits = normalized_limits(limits)
     voltage = float(reading["voltage"])
     current = float(reading["current"])
     temp = float(reading["temperature"])
-    voltage_pressure = max(0, VOLTAGE_MIN - voltage, voltage - VOLTAGE_MAX) / 60
-    current_pressure = max(0, current / CURRENT_MAX - 0.65)
-    temp_pressure = max(0, temp / TEMP_MAX - 0.7)
+    effective_limits = effective_limits_for_temperature(limits, temp)
+    voltage_pressure = max(0, limits["voltage_min"] - voltage, voltage - limits["voltage_max"]) / 60
+    current_pressure = max(0, current / effective_limits["current_max"] - 0.65)
+    temp_pressure = max(0, temp / limits["temperature_max"] - 0.7)
     fluctuation = min(0.25, float(features.get("voltage_fluctuation", 0)) / 80)
     ramp = min(0.25, max(0, float(features.get("current_ramp_rate", 0))) / 8)
     return round(max(0, min(1, voltage_pressure + current_pressure + temp_pressure + fluctuation + ramp)), 2)

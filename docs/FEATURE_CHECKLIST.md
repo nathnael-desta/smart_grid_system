@@ -31,6 +31,8 @@ Use this as the final review list for the ELPA Smart Grid AI Platform demo.
 - [ ] Admin can also enter each system latitude and longitude manually.
 - [ ] Admin can view area-wide daily, weekly, and monthly telemetry.
 - [ ] Admin can inspect a single system's readings, health, trends, AI insights, incidents, and notifications.
+- [ ] Admin has a control settings page for editing every decision boundary used by the safety governor, including voltage, current, temperature, warning/shed, critical shed, recovery, and relay/load-priority limits.
+- [ ] Admin control settings clearly explain how normal, warning, critical, and shed decisions are derived from the configured controls.
 - [ ] Admin can create a new customer account.
 
 ## Company / Client Platform
@@ -41,6 +43,7 @@ Use this as the final review list for the ELPA Smart Grid AI Platform demo.
 - [ ] Company can select each system from the left pane or from the map.
 - [ ] Company dashboard data is system-bound after a system is selected.
 - [ ] Company can view current readings and health.
+- [ ] Company can check power availability for a selected system or service area.
 - [ ] Company can view historic daily, weekly, and monthly reports/trends.
 - [ ] Company can see component power consumption for the two relay-controlled loads.
 - [ ] Company can export readings to CSV.
@@ -48,13 +51,15 @@ Use this as the final review list for the ELPA Smart Grid AI Platform demo.
 
 ## Dashboard Visuals
 
-- [ ] Telemetry graph shows voltage, current, and temperature.
+- [ ] Telemetry graph shows voltage, current, and temperature, power.
+- [ ] Selected-system dashboard places the telemetry graph first, directly below the page title.
 - [ ] Graph includes colored normal/warning/critical state sections.
 - [ ] Safety governor decision is visible on the dashboard.
 - [ ] Relay ON/OFF state is visible for both appliances.
 - [ ] AI risk percentage includes a short explanation.
 - [ ] AI agent and mock notification section is displayed as readable cards.
 - [ ] Daily/weekly/monthly selector changes metrics, graph, state counts, AI history, notifications, area summaries, and CSV export.
+- [ ] Map is shown only on the system-selection page and is hidden after a system dashboard is opened.
 
 ## Data Model And Mock Data
 

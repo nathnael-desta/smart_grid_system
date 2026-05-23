@@ -4,9 +4,9 @@
 <mainCompProps MainCompId="mega2560-63" Frequency="16 MHz" Program="../firmware/mega/build/mega.ino.hex" Auto_Load="false" saveEepr="true" MainMcu="true" SerialMon="-1" />
 </item>
 
-<item itemtype="Potentiometer" CircId="Potentiometer-32" mainComp="false" ShowProp="Resistance" Show_id="true" Show_Val="true" Pos="472,284" rotation="0" hflip="1" vflip="1" label="temp_sensor_pot" idLabPos="-54.4259,-36.9167" labelrot="0" valLabPos="15,-20" valLabRot="0" Resistance="1 kΩ" Value_Ohm="977 Ω" Slider="false" Scale="1" />
+<item itemtype="Potentiometer" CircId="Potentiometer-32" mainComp="false" ShowProp="Resistance" Show_id="true" Show_Val="true" Pos="472,284" rotation="0" hflip="1" vflip="1" label="temp_sensor_pot" idLabPos="-54.4259,-36.9167" labelrot="0" valLabPos="15,-20" valLabRot="0" Resistance="1 kΩ" Value_Ohm="33 Ω" Slider="false" Scale="1" />
 
-<item itemtype="Potentiometer" CircId="Potentiometer-35" mainComp="false" ShowProp="Resistance" Show_id="true" Show_Val="true" Pos="320,-116" rotation="0" hflip="1" vflip="1" label="voltage_sensor_potentiometer" idLabPos="-80.0258,-38.4958" labelrot="0" valLabPos="15,-20" valLabRot="0" Resistance="1 kΩ" Value_Ohm="67 Ω" Slider="false" Scale="1" />
+<item itemtype="Potentiometer" CircId="Potentiometer-35" mainComp="false" ShowProp="Resistance" Show_id="true" Show_Val="true" Pos="320,-116" rotation="0" hflip="1" vflip="1" label="voltage_sensor_potentiometer" idLabPos="-80.0258,-38.4958" labelrot="0" valLabPos="15,-20" valLabRot="0" Resistance="1 kΩ" Value_Ohm="0 Ω" Slider="false" Scale="1" />
 
 <item itemtype="Fixed Voltage" CircId="Fixed Voltage-59" mainComp="false" Show_id="true" Show_Val="false" Pos="100,-264" rotation="-90" hflip="-1" vflip="-1" label="Live" idLabPos="-65.186,-0.991169" labelrot="450" valLabPos="-16,8" valLabRot="0" Voltage="5 V" Out="true" />
 
@@ -16,7 +16,7 @@
 
 <item itemtype="RelaySPST" CircId="RelaySPST-60" mainComp="false" Show_id="false" Show_Val="false" Pos="292,232" rotation="360" hflip="-1" vflip="1" label="2_channel_relay" idLabPos="-11.8502,-121.729" labelrot="0" valLabPos="-16,6" valLabRot="0" Norm_Close="false" DT="false" Poles="1" IOn="20 mA" IOff="10 mA" Inductance="100 mH" Rcoil="100 Ω" ReaStep="0 ns" />
 
-<item itemtype="Potentiometer" CircId="Potentiometer-31" mainComp="false" ShowProp="Resistance" Show_id="true" Show_Val="true" Pos="24,88" rotation="0" hflip="1" vflip="1" label="current_sensor_pot" idLabPos="13.8237,-18.9942" labelrot="0" valLabPos="-5.16273,-30.8988" valLabRot="-90" Resistance="1 kΩ" Value_Ohm="768 Ω" Slider="false" Scale="1" />
+<item itemtype="Potentiometer" CircId="Potentiometer-31" mainComp="false" ShowProp="Resistance" Show_id="true" Show_Val="true" Pos="24,88" rotation="0" hflip="1" vflip="1" label="current_sensor_pot" idLabPos="13.8237,-18.9942" labelrot="0" valLabPos="-5.16273,-30.8988" valLabRot="-90" Resistance="1 kΩ" Value_Ohm="25 Ω" Slider="false" Scale="1" />
 
 <item itemtype="Rectangle" CircId="Rectangle-89" mainComp="false" Show_id="true" Show_Val="false" Pos="60,84" rotation="0" hflip="1" vflip="1" label="current_sensor_sim" idLabPos="51.2548,-64.1021" labelrot="0" valLabPos="-16,20" valLabRot="0" H_size="150 _px" V_size="100 _px" Border="2 _px" Z_Value="-1" Color="#e01b24" Opacity="0.1" />
 
@@ -70,7 +70,7 @@
 
 <item itemtype="Resistor" CircId="Resistor-153" mainComp="false" ShowProp="Resistance" Show_id="false" Show_Val="true" Pos="-492,276" rotation="0" hflip="1" vflip="1" label="Resistor-153" idLabPos="-16,-24" labelrot="0" valLabPos="-11.97,-14.7036" valLabRot="0" Resistance="220 Ω" />
 
-<item itemtype="SerialPort" CircId="SerialPort-156" mainComp="false" Show_id="true" Show_Val="false" Pos="-340,-140" rotation="0" hflip="1" vflip="1" label="esp_32_sim" idLabPos="-20,-32" labelrot="0" valLabPos="-16,20" valLabRot="0" Auto="false" Port="/dev/tnt0" Baudrate="9600 _Bd" DataBits="8 _bits" StopBits="1 _bits" SerialMon="false" />
+<item itemtype="SerialPort" CircId="SerialPort-156" mainComp="false" Show_id="true" Show_Val="false" Pos="-340,-140" rotation="0" hflip="1" vflip="1" label="esp_32_sim" idLabPos="-20,-32" labelrot="0" valLabPos="-16,20" valLabRot="0" Auto="false" Port="/dev/ttys003" Baudrate="9600 _Bd" DataBits="8 _bits" StopBits="1 _bits" SerialMon="false" />
 
 <item itemtype="Hd44780" CircId="Hd44780-158" mainComp="false" Show_id="true" Show_Val="false" Pos="-140,-264" rotation="0" hflip="1" vflip="1" label="Hd44780-158" idLabPos="70,-82" labelrot="0" valLabPos="-16,20" valLabRot="0" Rows="2" Cols="16" />
 

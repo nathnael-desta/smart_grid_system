@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Activity, Bell, Building2, Download, Lock, LogOut, MapPin, Search, Shield, Zap } from "lucide-react";
+import { Activity, Bell, Building2, Download, Lock, LogOut, MapPin, Search, Shield, SlidersHorizontal, Zap } from "lucide-react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Circle, MapContainer, Marker, Popup, TileLayer, useMapEvents } from "react-leaflet";
+import { Circle, MapContainer, Marker, TileLayer, Tooltip as LeafletTooltip, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import "./styles.css";
 
-const API = "";
+const API = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
 type User = { id: number; email: string; role: "admin" | "company"; company_id: number | null; name: string };
 type System = {
@@ -19,8 +19,9 @@ type Reading = {
 };
 type Detail = {
   system: System; readings: Reading[]; components: ComponentLoad[]; features: Record<string, number>;
-  insights: Insight[]; incidents: Incident[]; notifications: NotificationLog[]; summary: RangeSummary; range: string;
+  insights: Insight[]; incidents: Incident[]; notifications: NotificationLog[]; summary: RangeSummary; range: string; safety_limits: SafetyLimits;
 };
+type SafetyLimits = { voltage_min: number; voltage_max: number; current_max: number; temperature_max: number };
 type RangeSummary = {
   readings_count: number; avg_voltage: number; avg_current: number; avg_temperature: number; avg_health: number;
   warning_count: number; critical_count: number; normal_count: number;
@@ -149,7 +150,7 @@ function App() {
   const risk = detail?.insights[0]?.risk_score || 0;
   const riskInfo = riskCopy(risk);
   async function exportCsv() {
-    const res = await fetch(`/systems/${selected}/export.csv?range=${range}`, { headers: { Authorization: `Bearer ${token}` } });
+    const res = await fetch(`${API}/systems/${selected}/export.csv?range=${range}`, { headers: { Authorization: `Bearer ${token}` } });
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -157,6 +158,11 @@ function App() {
     a.download = `${selected}-${range}-readings.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  }
+  async function saveSafetyLimits(limits: SafetyLimits) {
+    if (!detail) return;
+    const updated = await api<SafetyLimits>(`/systems/${detail.system.id}/safety-limits`, token, { method: "PATCH", body: JSON.stringify(limits) });
+    setDetail({ ...detail, safety_limits: updated });
   }
 
   return <main className="app-shell">
@@ -172,27 +178,31 @@ function App() {
     <section className="content">
       <header>
         <div><h1>{user.role === "admin" ? "ELPA Fleet Operations" : "Company Energy Health"}</h1><p>Live readings merge with seeded historic telemetry, external signals, and bounded AI insights.</p></div>
-        <div className="segmented">{["daily", "weekly", "monthly"].map(r => <button key={r} className={range === r ? "on" : ""} onClick={() => setRange(r)}>{r}</button>)}</div>
+        <div className="header-actions">
+          {selected && <button className="ghost" onClick={() => setSelected("")}><MapPin size={16} /> All systems</button>}
+          <div className="segmented">{["daily", "weekly", "monthly"].map(r => <button key={r} className={range === r ? "on" : ""} onClick={() => setRange(r)}>{r}</button>)}</div>
+        </div>
       </header>
-      <section className="admin-map-first">
+      {!selected && <section className="admin-map-first">
         <Panel title={user.role === "admin" ? "Deployment map" : "Your monitored systems"} icon={<MapPin size={18} />} action={user.role === "admin" ? <CreateCustomer token={token} areas={areas} onCreated={() => api<System[]>("/systems", token).then(setSystems)} /> : undefined}>
-          <Map systems={filtered} areas={user.role === "admin" ? areas : []} selected={selected} onSelect={setSelected} />
+          <Map systems={filtered} areas={user.role === "admin" ? areas : []} onSelect={setSelected} />
+        </Panel>
+      </section>}
+      {selected && !detail && <section className="loading-state">Loading selected system...</section>}
+      {selected && detail && <><section>
+        <Panel title="Telemetry trends" icon={<Activity size={18} />}>
+          <Trends readings={detail?.readings || []} />
         </Panel>
       </section>
-      {selected && !detail && <section className="loading-state">Loading selected system...</section>}
-      {selected && detail && <><section className="metric-grid">
+      <section className="metric-grid">
         <Metric title={`${range} health`} value={`${fmt(summary.avg_health, 0)}`} caption={`Latest system score: ${detail.system.health_score ?? 0}`} tone={statusClass(detail.system.status || "NORMAL")} />
         <Metric title={`${range} avg voltage`} value={`${fmt(summary.avg_voltage)} V`} caption={`Latest: ${fmt(latest?.voltage)} V`} />
         <Metric title={`${range} avg current`} value={`${fmt(summary.avg_current)} A`} caption={`Latest: ${fmt(latest?.current)} A`} />
         <Metric title={riskInfo.label} value={`${Math.round(risk * 100)}%`} caption={riskInfo.text} tone={riskInfo.tone} />
       </section>
       <DecisionPanel detail={detail} />
+      <SafetyLimitsPanel systemId={detail.system.id} limits={detail.safety_limits} onSave={saveSafetyLimits} />
       <RangeSummaryPanel summary={summary} range={range} />
-      <section>
-        <Panel title="Telemetry trends" icon={<Activity size={18} />}>
-          <Trends readings={detail?.readings || []} />
-        </Panel>
-      </section>
       <section className="main-grid lower">
         <Panel title="System detail" action={<button className="download" onClick={exportCsv}><Download size={16} /> CSV</button>}>
           <SystemDetail detail={detail} totalKw={totalKw} />
@@ -212,13 +222,13 @@ function Metric({ title, value, caption, tone = "" }: { title: string; value: st
 function Panel({ title, icon, action, children }: { title: string; icon?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode }) {
   return <section className="panel"><div className="panel-title"><div>{icon}{title}</div>{action}</div>{children}</section>;
 }
-function Map({ systems, areas, selected, onSelect }: { systems: System[]; areas: AreaSummary[]; selected: string; onSelect: (id: string) => void }) {
+function Map({ systems, areas, onSelect }: { systems: System[]; areas: AreaSummary[]; onSelect: (id: string) => void }) {
   const center = systems[0] ? [systems[0].location_lat, systems[0].location_lng] as [number, number] : [9.03, 38.76] as [number, number];
   return <MapContainer center={center} zoom={11} scrollWheelZoom={false} className="map">
     <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
     {areas.map(a => <Circle key={a.id} center={[a.center_lat, a.center_lng]} radius={a.radius_km * 1000} pathOptions={{ color: "#2563eb", fillOpacity: 0.05 }} />)}
     {systems.map(s => <Marker key={s.id} position={[s.location_lat, s.location_lng]} eventHandlers={{ click: () => onSelect(s.id) }}>
-      <Popup><strong>{s.id}</strong><br />{s.name}<br />Health {s.health_score}</Popup>
+      <LeafletTooltip direction="top" offset={[0, -12]} opacity={1}><strong>{s.id}</strong><br />{s.name}<br />Click to open</LeafletTooltip>
     </Marker>)}
   </MapContainer>;
 }
@@ -302,6 +312,43 @@ function DecisionPanel({ detail }: { detail: Detail | null }) {
     <div className="relay-grid">
       {(detail?.components || []).map(c => <div key={c.id} className={`relay-tile ${c.state === "ON" ? "on" : "off"}`}><small>Relay {c.priority === 3 ? "1" : "2"}</small><b>{c.name.replace("Priority 3 ", "").replace("Priority 2 ", "")}</b><span>{c.state}</span></div>)}
     </div>
+  </section>;
+}
+function SafetyLimitsPanel({ systemId, limits, onSave }: { systemId: string; limits: SafetyLimits; onSave: (limits: SafetyLimits) => Promise<void> }) {
+  const [draft, setDraft] = useState<SafetyLimits>(limits);
+  const [dirty, setDirty] = useState(false);
+  const [status, setStatus] = useState("");
+  useEffect(() => { setDraft(limits); setDirty(false); setStatus(""); }, [systemId]);
+  useEffect(() => { if (!dirty) setDraft(limits); }, [limits.voltage_min, limits.voltage_max, limits.current_max, limits.temperature_max, dirty]);
+  function setField(key: keyof SafetyLimits, value: string) {
+    setDraft({ ...draft, [key]: Number(value) });
+    setDirty(true);
+    setStatus("");
+  }
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setStatus("Saving...");
+    try {
+      await onSave(draft);
+      setDirty(false);
+      setStatus("Saved");
+    } catch (err) {
+      setStatus(String(err));
+    }
+  }
+  return <section className="limits-panel">
+    <div className="limits-copy">
+      <div><SlidersHorizontal size={18} /><span>Safety limits</span></div>
+      <strong>Normal, warning, and shed boundaries</strong>
+      <p>Normal stays within all limits. Any exceeded limit sheds Relay 1. Current and temperature exceeded together shed both relays.</p>
+    </div>
+    <form className="limits-form" onSubmit={submit}>
+      <label>Min voltage<input type="number" step="0.1" value={draft.voltage_min} onChange={e => setField("voltage_min", e.target.value)} /></label>
+      <label>Max voltage<input type="number" step="0.1" value={draft.voltage_max} onChange={e => setField("voltage_max", e.target.value)} /></label>
+      <label>Max current<input type="number" step="0.1" value={draft.current_max} onChange={e => setField("current_max", e.target.value)} /></label>
+      <label>Max temp<input type="number" step="0.1" value={draft.temperature_max} onChange={e => setField("temperature_max", e.target.value)} /></label>
+      <div className="limits-actions"><button>Save limits</button>{status && <small>{status}</small>}</div>
+    </form>
   </section>;
 }
 function RangeSummaryPanel({ summary, range }: { summary?: RangeSummary; range: string }) {

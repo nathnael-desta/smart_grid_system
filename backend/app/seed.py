@@ -60,6 +60,15 @@ def init_db() -> None:
               state TEXT NOT NULL DEFAULT 'ON',
               FOREIGN KEY(system_id) REFERENCES systems(id)
             );
+            CREATE TABLE IF NOT EXISTS safety_limits (
+              system_id TEXT PRIMARY KEY,
+              voltage_min REAL NOT NULL DEFAULT 180,
+              voltage_max REAL NOT NULL DEFAULT 260,
+              current_max REAL NOT NULL DEFAULT 4.5,
+              temperature_max REAL NOT NULL DEFAULT 40,
+              updated_at TEXT NOT NULL,
+              FOREIGN KEY(system_id) REFERENCES systems(id)
+            );
             CREATE TABLE IF NOT EXISTS readings (
               id INTEGER PRIMARY KEY AUTOINCREMENT,
               system_id TEXT NOT NULL,
@@ -131,7 +140,7 @@ def seed_demo(force: bool = False) -> None:
         if existing and not force:
             return
         if force:
-            for table in ["notifications", "incidents", "ai_insights", "external_signals", "readings", "load_components", "systems", "users", "companies", "areas"]:
+            for table in ["notifications", "incidents", "ai_insights", "external_signals", "readings", "safety_limits", "load_components", "systems", "users", "companies", "areas"]:
                 db.execute(f"DELETE FROM {table}")
 
         try:
@@ -177,6 +186,10 @@ def seed_demo(force: bool = False) -> None:
                     "INSERT INTO load_components(system_id,name,priority,critical,rated_kw,current_kw,state) VALUES (?,?,?,?,?,?,?)",
                     (system_id, *component, "ON"),
                 )
+            db.execute(
+                "INSERT INTO safety_limits(system_id,voltage_min,voltage_max,current_max,temperature_max,updated_at) VALUES (?,?,?,?,?,?)",
+                (system_id, 180.0, 260.0, 4.5, 40.0, now.isoformat(timespec="seconds")),
+            )
 
         random.seed(42)
         for area in area_rows:

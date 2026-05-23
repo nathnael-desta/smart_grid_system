@@ -43,6 +43,13 @@ class SensorReading(BaseModel):
     timestamp: str | None = None
 
 
+class SafetyLimits(BaseModel):
+    voltage_min: float
+    voltage_max: float
+    current_max: float
+    temperature_max: float
+
+
 class GridState(BaseModel):
     latest: SensorReading | None = None
     anomaly: bool = False
