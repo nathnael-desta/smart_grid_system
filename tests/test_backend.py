@@ -7,7 +7,8 @@ os.close(fd)
 os.environ["GRID_DB_PATH"] = path
 
 from backend.app.seed import seed_demo
-from backend.app.services import authenticate, areas_summary, csv_export, process_reading, system_detail, systems_for_user
+from backend.app.services import authenticate, areas_summary, csv_export, process_reading, system_detail, systems_for_user, update_safety_limits
+from backend.app.analytics import effective_limits_for_temperature, normalized_limits
 
 
 class BackendFlowTest(unittest.TestCase):
@@ -27,12 +28,32 @@ class BackendFlowTest(unittest.TestCase):
         self.assertEqual(response["decision_source"], "safety_governor")
         self.assertGreaterEqual(response["ai"]["risk_score"], 0.5)
 
+    def test_hot_ambient_derates_current_limit(self):
+        limits = normalized_limits({"current_max": 4.5})
+        cool_limits = effective_limits_for_temperature(limits, 25)
+        hot_limits = effective_limits_for_temperature(limits, 40)
+        self.assertEqual(cool_limits["current_max"], 4.5)
+        self.assertLess(hot_limits["current_max"], 4.5)
+
+        response = process_reading({"voltage": 230, "current": 3.8, "temperature": 40, "humidity": 60})
+        self.assertEqual(response["action"], "SHED_P3")
+        self.assertLess(response["effective_limits"]["current_max"], response["safety_limits"]["current_max"])
+        self.assertIn("at 40.0C", response["reason"])
+
     def test_warning_action_and_detail_merge(self):
         response = process_reading({"voltage": 170, "current": 2.0, "temperature": 25, "humidity": 60})
         self.assertEqual(response["action"], "SHED_P3")
         detail = system_detail("SYS-HW-001", self.client, "daily")
         self.assertTrue(any(r["source"] == "live" for r in detail["readings"]))
         self.assertTrue(detail["insights"])
+        self.assertEqual(detail["safety_limits"]["voltage_min"], 180.0)
+
+    def test_safety_limits_can_be_changed_per_system(self):
+        update_safety_limits("SYS-HW-001", self.client, {"voltage_min": 180, "voltage_max": 260, "current_max": 6.0, "temperature_max": 40})
+        response = process_reading({"voltage": 230, "current": 5.2, "temperature": 25, "humidity": 60})
+        self.assertEqual(response["action"], "NONE")
+        self.assertEqual(response["safety_limits"]["current_max"], 6.0)
+        self.assertEqual(response["effective_limits"]["current_max"], 6.0)
 
     def test_area_summary_and_csv_export(self):
         areas = areas_summary(self.admin, "weekly")

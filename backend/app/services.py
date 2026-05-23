@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from fastapi import HTTPException
 
 from .agent import local_agent_insight, openrouter_summary
-from .analytics import bucket_start, compute_features, health_score, safety_decision
+from .analytics import DEFAULT_LIMITS, bucket_start, compute_features, health_score, normalized_limits, safety_decision
 from .auth import create_token, hash_password, verify_password
 from .config import DEFAULT_SYSTEM_ID
 from .db import get_db, row_to_dict, rows_to_dicts
@@ -58,6 +58,17 @@ def create_customer(account_name: str, contact_name: str, phone: str, email: str
                     "INSERT INTO load_components(system_id,name,priority,critical,rated_kw,current_kw,state) VALUES (?,?,?,?,?,?,?)",
                     (system_id, *component, "ON"),
                 )
+            db.execute(
+                "INSERT INTO safety_limits(system_id,voltage_min,voltage_max,current_max,temperature_max,updated_at) VALUES (?,?,?,?,?,?)",
+                (
+                    system_id,
+                    DEFAULT_LIMITS["voltage_min"],
+                    DEFAULT_LIMITS["voltage_max"],
+                    DEFAULT_LIMITS["current_max"],
+                    DEFAULT_LIMITS["temperature_max"],
+                    datetime.utcnow().isoformat(timespec="seconds"),
+                ),
+            )
             created_systems.append(system_id)
         return {"id": company_id, "name": account_name, "contact_name": contact_name, "phone": phone, "email": email, "systems": created_systems}
 
@@ -83,6 +94,57 @@ def get_latest_external(area_id: int) -> dict | None:
         return row_to_dict(db.execute("SELECT * FROM external_signals WHERE area_id=? ORDER BY timestamp DESC LIMIT 1", (area_id,)).fetchone())
 
 
+def safety_limits_for_system(db, system_id: str) -> dict:
+    row = row_to_dict(db.execute(
+        "SELECT voltage_min, voltage_max, current_max, temperature_max FROM safety_limits WHERE system_id=?",
+        (system_id,),
+    ).fetchone())
+    return normalized_limits(row)
+
+
+def assert_system_access(db, system_id: str, user: dict) -> dict:
+    system = row_to_dict(db.execute(
+        "SELECT systems.*, companies.name AS company_name, areas.name AS area_name FROM systems JOIN companies ON companies.id=systems.company_id JOIN areas ON areas.id=systems.area_id WHERE systems.id=?",
+        (system_id,),
+    ).fetchone())
+    if not system:
+        raise HTTPException(404, "System not found")
+    if user["role"] != "admin" and system["company_id"] != user["company_id"]:
+        raise HTTPException(403, "Not allowed")
+    return system
+
+
+def update_safety_limits(system_id: str, user: dict, limits: dict) -> dict:
+    next_limits = normalized_limits(limits)
+    if next_limits["voltage_min"] >= next_limits["voltage_max"]:
+        raise HTTPException(400, "Voltage minimum must be lower than voltage maximum")
+    if next_limits["current_max"] <= 0 or next_limits["temperature_max"] <= 0:
+        raise HTTPException(400, "Current and temperature limits must be positive")
+    with get_db() as db:
+        assert_system_access(db, system_id, user)
+        db.execute(
+            """
+            INSERT INTO safety_limits(system_id,voltage_min,voltage_max,current_max,temperature_max,updated_at)
+            VALUES (?,?,?,?,?,?)
+            ON CONFLICT(system_id) DO UPDATE SET
+              voltage_min=excluded.voltage_min,
+              voltage_max=excluded.voltage_max,
+              current_max=excluded.current_max,
+              temperature_max=excluded.temperature_max,
+              updated_at=excluded.updated_at
+            """,
+            (
+                system_id,
+                next_limits["voltage_min"],
+                next_limits["voltage_max"],
+                next_limits["current_max"],
+                next_limits["temperature_max"],
+                datetime.utcnow().isoformat(timespec="seconds"),
+            ),
+        )
+    return next_limits
+
+
 def process_reading(data: dict, source: str = "live") -> dict:
     system_id = data.get("system_id") or DEFAULT_SYSTEM_ID
     timestamp = data.get("timestamp") or datetime.utcnow().isoformat(timespec="seconds")
@@ -99,10 +161,11 @@ def process_reading(data: dict, source: str = "live") -> dict:
             "temperature": float(data["temperature"]),
             "humidity": float(data["humidity"]),
         }
+        limits = safety_limits_for_system(db, system_id)
         recent = rows_to_dicts(db.execute("SELECT * FROM readings WHERE system_id=? ORDER BY timestamp DESC LIMIT 20", (system_id,)).fetchall())
         features = compute_features([reading, *recent])
-        safety = safety_decision(reading)
-        score = health_score(reading, features)
+        safety = safety_decision(reading, limits)
+        score = health_score(reading, features, limits)
         db.execute(
             "INSERT INTO readings(system_id,timestamp,voltage,current,temperature,humidity,action,anomaly,reason,health_score,source) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             (system_id, timestamp, reading["voltage"], reading["current"], reading["temperature"], reading["humidity"], safety["action"], int(safety["anomaly"]), safety["reason"], score, source),
@@ -116,7 +179,7 @@ def process_reading(data: dict, source: str = "live") -> dict:
         else:
             db.execute("UPDATE load_components SET state='ON', current_kw=rated_kw*0.65 WHERE system_id=?", (system_id,))
         external = row_to_dict(db.execute("SELECT * FROM external_signals WHERE area_id=? ORDER BY timestamp DESC LIMIT 1", (system["area_id"],)).fetchone())
-        local = local_agent_insight(reading, features, safety, external)
+        local = local_agent_insight(reading, features, safety, external, limits)
         insight = openrouter_summary(reading, features, safety, local)
         db.execute(
             "INSERT INTO ai_insights(system_id,timestamp,event_type,risk_score,summary,recommendation,source,action) VALUES (?,?,?,?,?,?,?,?)",
@@ -145,6 +208,8 @@ def process_reading(data: dict, source: str = "live") -> dict:
         "decision_source": safety["decision_source"],
         "health_score": score,
         "features": features,
+        "safety_limits": limits,
+        "effective_limits": safety["effective_limits"],
         "ai": insight,
     }
 
@@ -179,22 +244,16 @@ def system_detail(system_id: str, user: dict, range_name: str = "daily") -> dict
     days = RANGE_DAYS.get(range_name, 1)
     start = bucket_start(days)
     with get_db() as db:
-        system = row_to_dict(db.execute(
-            "SELECT systems.*, companies.name AS company_name, areas.name AS area_name FROM systems JOIN companies ON companies.id=systems.company_id JOIN areas ON areas.id=systems.area_id WHERE systems.id=?",
-            (system_id,),
-        ).fetchone())
-        if not system:
-            raise HTTPException(404, "System not found")
-        if user["role"] != "admin" and system["company_id"] != user["company_id"]:
-            raise HTTPException(403, "Not allowed")
+        system = assert_system_access(db, system_id, user)
         readings = rows_to_dicts(db.execute("SELECT * FROM readings WHERE system_id=? AND timestamp>=? ORDER BY timestamp", (system_id, start)).fetchall())
         components = rows_to_dicts(db.execute("SELECT * FROM load_components WHERE system_id=? ORDER BY priority DESC", (system_id,)).fetchall())
         insights = rows_to_dicts(db.execute("SELECT * FROM ai_insights WHERE system_id=? AND timestamp>=? ORDER BY timestamp DESC LIMIT 10", (system_id, start)).fetchall())
         incidents = rows_to_dicts(db.execute("SELECT * FROM incidents WHERE system_id=? AND started_at>=? ORDER BY started_at DESC LIMIT 10", (system_id, start)).fetchall())
         notifications = rows_to_dicts(db.execute("SELECT * FROM notifications WHERE system_id=? AND timestamp>=? ORDER BY timestamp DESC LIMIT 10", (system_id, start)).fetchall())
+        limits = safety_limits_for_system(db, system_id)
     features = compute_features(readings)
     summary = summarize_readings(readings)
-    return {"system": system, "range": range_name, "summary": summary, "readings": readings, "components": components, "features": features, "insights": insights, "incidents": incidents, "notifications": notifications}
+    return {"system": system, "range": range_name, "summary": summary, "readings": readings, "components": components, "features": features, "insights": insights, "incidents": incidents, "notifications": notifications, "safety_limits": limits}
 
 
 def areas_summary(user: dict, range_name: str = "daily") -> list[dict]:

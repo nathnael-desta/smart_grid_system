@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
 from .app.auth import current_user, require_admin
-from .app.schema import CustomerCreate, GridState, LoginRequest, PasswordResetConfirm, PasswordResetRequest, SensorReading
+from .app.schema import CustomerCreate, GridState, LoginRequest, PasswordResetConfirm, PasswordResetRequest, SafetyLimits, SensorReading
 from .app.seed import seed_demo
 from .app.services import (
     areas_summary,
@@ -19,6 +19,7 @@ from .app.services import (
     request_reset,
     system_detail,
     systems_for_user,
+    update_safety_limits,
 )
 
 app = FastAPI(title="ELPA Smart Grid AI Platform")
@@ -89,6 +90,11 @@ def systems(user: dict = Depends(current_user)):
 @app.get("/systems/{system_id}")
 def get_system(system_id: str, range: str = "daily", user: dict = Depends(current_user)):
     return system_detail(system_id, user, range)
+
+
+@app.patch("/systems/{system_id}/safety-limits")
+def patch_safety_limits(system_id: str, body: SafetyLimits, user: dict = Depends(current_user)):
+    return update_safety_limits(system_id, user, body.model_dump())
 
 
 @app.get("/systems/{system_id}/export.csv")

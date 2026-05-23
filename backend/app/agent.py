@@ -7,8 +7,8 @@ from .analytics import risk_score
 from .config import OPENROUTER_API_KEY, OPENROUTER_BASE_URL, OPENROUTER_MODEL
 
 
-def local_agent_insight(reading: dict, features: dict, safety: dict, external: dict | None = None) -> dict:
-    risk = risk_score(reading, features)
+def local_agent_insight(reading: dict, features: dict, safety: dict, external: dict | None = None, limits: dict | None = None) -> dict:
+    risk = risk_score(reading, features, limits)
     action = safety["action"]
     if action == "SHED_ALL":
         event_type = "critical_transformer_stress"
