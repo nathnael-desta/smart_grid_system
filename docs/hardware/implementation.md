@@ -266,14 +266,38 @@ Now connect the actuators so you can see the commands working:
 - Positive (+) → Mega D12
 - Negative (−) → GND
 
-**2-Channel Relay (two single relays):**
-- Relay 1: coil pin 1 → 5V, coil pin 2 → Mega D7
-- Relay 2: coil pin 1 → 5V, coil pin 2 → Mega D8
-- (Active-LOW: coil between 5V and pin, so LOW = relay on)
+**2-Channel Relay Module:**
 
-**LCD (Hd44780) — optional for this step, add if you have it:**
-- RS → D2, EN → D3, D4 → D4, D5 → D5, D6 → D6, D7 → D13
-- RW → GND, VCC → 5V, GND → GND
+Control side (right-side header pins):
+- VCC → Mega 5V
+- GND → Mega GND
+- IN1 → Mega D7 (Relay 1 — Priority 3 load, water heater)
+- IN2 → Mega D8 (Relay 2 — Priority 2 load, AC unit)
+- Keep the power select jumper in place (connects JD-VCC to VCC)
+
+Load side (left-side screw terminals — per relay):
+- COM → power source (e.g. 5V supply for testing, or mains live for real loads)
+- NO → load (bulb, appliance) → back to power return
+
+Active-LOW: IN pin LOW = relay ON (NO connects to COM), IN pin HIGH = relay OFF
+
+**LCD (Hd44780 1602A) — optional for this step, add if you have it:**
+
+| LCD Pin | Name | Connects To |
+|---|---|---|
+| 1 | VSS | GND |
+| 2 | VDD/VCC | +5V |
+| 3 | V0/VO | 10kΩ pot wiper (or 1kΩ resistor to GND for fixed contrast) |
+| 4 | RS | Mega D2 |
+| 5 | R/W | GND (write mode only) |
+| 6 | EN | Mega D3 |
+| 7-10 | D0-D3 | Leave disconnected (4-bit mode) |
+| 11 | D4 | Mega D4 |
+| 12 | D5 | Mega D5 |
+| 13 | D6 | Mega D6 |
+| 14 | D7 | Mega D13 |
+| 15 | A/LED+ | +5V through 220Ω resistor (backlight) |
+| 16 | K/LED- | GND (backlight) |
 
 ### Step 3.3: Upload and test
 
@@ -400,6 +424,8 @@ Connected! IP: 192.168.1.105
 - ESP32 gets an IP address
 - You can ping it from your PC: `ping 192.168.1.105`
 
+**Note on switching PCs:** The ESP32 doesn't care which device hosts the hotspot or which PC runs the backend — only the SSID, password, and backend IP matter. If you switch from one PC to another (e.g., Linux laptop to Mac), you need to update the `WS_HOST` IP in the ESP32 firmware (Phase 5) and re-upload. Find the IP with `hostname -I` (Linux) or `ipconfig getifaddr en0` (Mac).
+
 **Troubleshooting:**
 - "Failed!" → check SSID/password (case-sensitive)
 - Won't connect → make sure it's a 2.4GHz network (ESP32 doesn't support 5GHz)
@@ -407,6 +433,15 @@ Connected! IP: 192.168.1.105
 ---
 
 ## Phase 5: ESP32 WebSocket to FastAPI Backend
+
+### Step 5.0: Install ESP32 libraries
+
+The ESP32 sketch requires two libraries not included by default. Install via Arduino IDE (Sketch → Include Library → Manage Libraries) or CLI:
+
+```bash
+arduino-cli lib install "WebSockets"
+arduino-cli lib install "ArduinoJson"
+```
 
 ### Step 5.1: Start the FastAPI backend
 
@@ -425,9 +460,9 @@ uvicorn backend.main:app --host 0.0.0.0 --port 8000
 Open `firmware/esp32/sketch.ino`. Change these lines near the top:
 
 ```cpp
-const char* WIFI_SSID     = "YOUR_WIFI_NAME";    // Your real WiFi
-const char* WIFI_PASSWORD  = "YOUR_WIFI_PASS";    // Your real password
-const char* WS_HOST = "192.168.1.100";            // Your PC's IP from Step 4.2
+const char* WIFI_SSID     = "test";               // Phone hotspot name
+const char* WIFI_PASSWORD  = "twentyone";          // Phone hotspot password
+const char* WS_HOST = "10.142.166.151";            // Your PC's IP on the hotspot
 const int   WS_PORT = 8000;
 const char* WS_PATH = "/ws/esp32";
 ```
@@ -441,9 +476,10 @@ This lets you test the WiFi+WebSocket connection without needing the Mega.
 
 ### Step 5.3: Upload and test WebSocket
 
-1. FastAPI backend running on PC
-2. Upload the updated `sketch.ino` to the ESP32
-3. Open ESP32 serial monitor at 115200
+1. Make sure your PC is connected to the "test" hotspot
+2. FastAPI backend running on PC with `--host 0.0.0.0`
+3. Upload the updated `sketch.ino` to the ESP32
+4. Open ESP32 serial monitor at 115200
 
 **What you should see on ESP32:**
 ```
@@ -451,10 +487,10 @@ This lets you test the WiFi+WebSocket connection without needing the Mega.
   Smart Grid Monitor - ESP32 Gateway
 ========================================
 
-Connecting to WiFi: YourWiFiName........
-WiFi connected! IP: 192.168.1.105
-Connecting WebSocket to 192.168.1.100:8000/ws/esp32
-[WS] Connected to ws://192.168.1.100:8000/ws/esp32
+Connecting to WiFi: test........
+WiFi connected! IP: 10.142.166.12
+Connecting WebSocket to 10.142.166.151:8000/ws/esp32
+[WS] Connected to ws://10.142.166.151:8000/ws/esp32
 [TX] {"voltage":228.5,"current":1.2,"temperature":26.3,"humidity":57.8}
 [WS] Received: {"status":"ok","readings_count":1,...}
 ```
@@ -478,6 +514,8 @@ The ESP32 sends simulated data, the backend responds — the WebSocket link work
 - "WebSocket Disconnected" → check PC IP address, make sure backend is running with `--host 0.0.0.0`
 - Can't connect to WiFi → check credentials, check 2.4GHz
 - Connection refused → check firewall on PC: `sudo ufw allow 8000`
+- PC IP changed → re-run `ip -4 addr show wlp4s0` (Linux) or `ipconfig getifaddr en0` (Mac) and update `WS_HOST`
+- Garbled text on ESP32 serial monitor → switch baud rate to 74880 briefly, then switch back to 115200. This clears the ESP32 bootloader output that can corrupt the serial buffer
 
 ---
 
@@ -782,6 +820,24 @@ Relay 2 NO → Switch 2 → Lamp 2 (AC Unit) → Neutral
 | 8.2 | ACS712 on A1 (in series with loads) | Reads load current | [ ] |
 | 8.3 | DHT11 on D22 | Reads room temperature | [ ] |
 | 9 | Loads (bulbs) through relay switches | Bulbs on/off with state changes | [ ] |
+| 10 | Standalone power (no laptop) | System runs from barrel jack adapter | [ ] |
+
+---
+
+## Phase 10: Standalone Power (No Laptop)
+
+Once all code is finalized and you no longer need serial monitors for debugging:
+
+1. Disconnect both USB cables from the laptop
+2. Power the Mega via a **7-12V DC barrel jack adapter** plugged into the Mega's power jack
+3. Power the ESP32 from the Mega: **Mega 5V pin → ESP32 VIN pin** (the ESP32's onboard regulator converts 5V to 3.3V)
+4. GND is already shared from existing wiring
+
+The system now runs fully standalone — Mega reads sensors, ESP32 connects to WiFi and talks to the backend, all without a laptop attached.
+
+**Note:** You lose serial monitor access in this mode. Only switch to standalone power after everything is tested and working.
+
+---
 
 ## Switching Between Modes
 

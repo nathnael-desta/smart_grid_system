@@ -47,7 +47,8 @@ python3 bridge.py --port /dev/tnt1
 
 ```bash
 cd ~/code/final_year_project
-arduino-cli compile --fqbn arduino:avr:mega firmware/mega/mega.ino --output-dir firmware/mega/build
+arduino-cli compile --fqbn arduino:avr:mega firmware/mega/simulation_mega.ino --output-dir firmware/mega/sim_build
+
 ```
 
 ### SimulIDE Setup

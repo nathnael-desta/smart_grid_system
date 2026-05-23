@@ -58,7 +58,7 @@
 
 <item itemtype="TextComponent" CircId="TextComponent-145" mainComp="false" Show_id="false" Show_Val="false" Pos="472,312" rotation="0" hflip="1" vflip="1" label="TextComponent-145" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" Margin="0 _px" Border="0 _px" Color="#ffffdc" Opacity="0" Font="Helvetica [Cronyx]" Font_Color="#000080" Font_Size="7 _px" Fixed_Width="false" Text="DATA" />
 
-<item itemtype="Image" CircId="Image-146" mainComp="false" Show_id="false" Show_Val="false" Pos="580,156" rotation="0" hflip="1" vflip="1" label="Image-146" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" H_size="75 _px" V_size="75 _px" Border="2 _px" Z_Value="-1" Color="#a0a0a4" Opacity="1" Image_File="assets/DTH11.png" />
+<item itemtype="Image" CircId="Image-146" mainComp="false" Show_id="false" Show_Val="false" Pos="580,156" rotation="0" hflip="1" vflip="1" label="Image-146" idLabPos="-16,-24" labelrot="0" valLabPos="-16,20" valLabRot="0" H_size="60 _px" V_size="60 _px" Border="2 _px" Z_Value="-1" Color="#a0a0a4" Opacity="1" Image_File="assets/DHT11.jpg" />
 
 <item itemtype="AudioOut" CircId="AudioOut-147" mainComp="false" Show_id="true" Show_Val="false" Pos="-560,364" rotation="-180" hflip="1" vflip="-1" label="AudioOut-147" idLabPos="-3.23991,-39.9436" labelrot="-180" valLabPos="-16,20" valLabRot="0" Buzzer="false" Impedance="8 Ω" Frequency="1 kHz" />
 

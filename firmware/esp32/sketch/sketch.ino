@@ -13,11 +13,11 @@
 #include <ArduinoJson.h>
 
 // --- Configuration ---
-const char* WIFI_SSID     = "Wokwi-GUEST";
-const char* WIFI_PASSWORD  = "";
+const char* WIFI_SSID     = "test";               // Phone hotspot name
+const char* WIFI_PASSWORD  = "twentyone";          // Phone hotspot password
 
 // When running via Wokwi gateway, host.wokwi.internal resolves to your PC
-const char* WS_HOST = "host.wokwi.internal";
+const char* WS_HOST = "10.142.166.151";            // Your PC's IP on the hotspot
 const int   WS_PORT = 8000;
 const char* WS_PATH = "/ws/esp32";
 
@@ -135,6 +135,7 @@ bool parseMegaCSV(String csv, float &voltage, float &current, float &temp, float
 void setup() {
   Serial.begin(115200);
   Serial2.begin(9600, SERIAL_8N1, RX2_PIN, TX2_PIN);
+  Serial2.setTimeout(10);
 
   Serial.println("\n========================================");
   Serial.println("  Smart Grid Monitor - ESP32 Gateway");
