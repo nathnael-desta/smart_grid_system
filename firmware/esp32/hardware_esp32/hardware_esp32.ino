@@ -17,7 +17,7 @@ const char* WIFI_SSID     = "test";               // Phone hotspot name
 const char* WIFI_PASSWORD  = "twentyone";          // Phone hotspot password
 
 // When running via Wokwi gateway, host.wokwi.internal resolves to your PC
-const char* WS_HOST = "10.142.166.151";            // Your PC's IP on the hotspot
+const char* WS_HOST = "10.26.14.151";            // Your PC's IP on the hotspot
 const int   WS_PORT = 8000;
 const char* WS_PATH = "/ws/esp32";
 

@@ -8,6 +8,7 @@
  */
 
 #include <LiquidCrystal.h>
+#include <DHT.h>
 
 // ============================================================
 // MODE SELECTION — uncomment ONE of these:
@@ -34,6 +35,8 @@
 #define LED_G_PIN     10
 #define LED_B_PIN     11
 #define BUZZER_PIN    12
+#define DHT_PIN       22
+#define DHT_TYPE      DHT11
 
 // LCD pins: RS=2, EN=3, D4=4, D5=5, D6=6, D7=13
 #define LCD_RS  2
@@ -44,6 +47,7 @@
 #define LCD_D7  13
 
 LiquidCrystal lcd(LCD_RS, LCD_EN, LCD_D4, LCD_D5, LCD_D6, LCD_D7);
+DHT dht(DHT_PIN, DHT_TYPE);
 
 // --- State ---
 unsigned long lastSendTime = 0;
@@ -59,6 +63,7 @@ const char* prevState = "NORM";
 float lastVoltage = 0;
 float lastCurrent = 0;
 float lastTemp = 0;
+float lastHumidity = 60.0;
 
 // --- LCD Update ---
 void updateLCD() {
@@ -143,6 +148,41 @@ void processCommand(String cmd) {
   updateLCD();
 }
 
+// --- Real Sensor Reading (Hardware mode) ---
+#ifdef MODE_HARDWARE
+float readVoltageRMS() {
+  const int samples = 200;
+  const float vRef = 5.0;
+  const float adcMax = 1023.0;
+  const float sensitivity = 0.0017; // calibrate with multimeter
+  long sumSq = 0;
+  for (int i = 0; i < samples; i++) {
+    int raw = analogRead(VOLT_POT_PIN);
+    float centered = (raw - 512) * (vRef / adcMax);
+    sumSq += (long)((centered * 1000) * (centered * 1000));
+    delayMicroseconds(100);
+  }
+  float rms = sqrt(sumSq / (float)samples) / 1000.0;
+  return rms / sensitivity;
+}
+
+float readCurrentRMS() {
+  const int samples = 200;
+  const float vRef = 5.0;
+  const float adcMax = 1023.0;
+  const float sensitivity = 0.185; // 5A model; 0.100 for 20A; 0.066 for 30A
+  long sumSq = 0;
+  for (int i = 0; i < samples; i++) {
+    int raw = analogRead(CURR_POT_PIN);
+    float centered = (raw - 512) * (vRef / adcMax);
+    sumSq += (long)((centered * 1000) * (centered * 1000));
+    delayMicroseconds(100);
+  }
+  float rms = sqrt(sumSq / (float)samples) / 1000.0;
+  return rms / sensitivity;
+}
+#endif
+
 void setup() {
   Serial.begin(9600);
 #ifdef MODE_HARDWARE
@@ -170,6 +210,10 @@ void setup() {
   digitalWrite(RELAY2_PIN, LOW);
   setLED("GREEN");
 
+#ifdef MODE_HARDWARE
+  dht.begin();
+#endif
+
   delay(1000);
   currentState = "NORM";
   updateLCD();
@@ -195,14 +239,25 @@ void loop() {
   if (millis() - lastSendTime > SEND_INTERVAL) {
     lastSendTime = millis();
 
+#ifdef MODE_HARDWARE
+    lastVoltage = readVoltageRMS();
+    lastCurrent = readCurrentRMS();
+    float t = dht.readTemperature();
+    float h = dht.readHumidity();
+    if (!isnan(t) && !isnan(h)) {
+      lastTemp = t;
+      lastHumidity = h;
+    }
+    float humidity = lastHumidity;
+#else
     int rawV = analogRead(VOLT_POT_PIN);
     int rawI = analogRead(CURR_POT_PIN);
     int rawT = analogRead(TEMP_POT_PIN);
-
     lastVoltage     = map(rawV, 0, 1023, 1500, 2800) / 10.0;
     lastCurrent     = map(rawI, 0, 1023, 0, 80) / 10.0;
     lastTemp        = map(rawT, 0, 1023, 150, 550) / 10.0;
     float humidity   = 60.0;
+#endif
 
     // Send CSV to bridge/ESP32
     ESP_SERIAL.print(lastVoltage, 1);
