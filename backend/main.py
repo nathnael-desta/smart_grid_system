@@ -93,7 +93,7 @@ def get_system(system_id: str, range: str = "daily", user: dict = Depends(curren
 
 
 @app.patch("/systems/{system_id}/safety-limits")
-def patch_safety_limits(system_id: str, body: SafetyLimits, user: dict = Depends(current_user)):
+def patch_safety_limits(system_id: str, body: SafetyLimits, user: dict = Depends(require_admin)):
     return update_safety_limits(system_id, user, body.model_dump())
 
 

@@ -151,7 +151,7 @@ def seed_demo(force: bool = False) -> None:
         db.execute("INSERT INTO companies(name,contact_name,email,phone) VALUES (?,?,?,?)", ("ELPA Demo Industries", "Mekdes Alemu", "ops@demo-client.local", "+251911000111"))
         company_id = db.execute("SELECT id FROM companies WHERE email=?", ("ops@demo-client.local",)).fetchone()[0]
         db.execute("INSERT INTO users(company_id,email,password_hash,role,name) VALUES (?,?,?,?,?)", (None, "admin@elpa.local", hash_password("admin123"), "admin", "ELPA System Admin"))
-        db.execute("INSERT INTO users(company_id,email,password_hash,role,name) VALUES (?,?,?,?,?)", (company_id, "client@company.local", hash_password("client123"), "company", "Company Operator"))
+        db.execute("INSERT INTO users(company_id,email,password_hash,role,name) VALUES (?,?,?,?,?)", (company_id, "client@client.local", hash_password("client123"), "company", "Client Operator"))
 
         areas = [
             ("Addis Central", 9.0301, 38.7612, 8.5),

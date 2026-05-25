@@ -8,13 +8,25 @@ from datetime import datetime, timedelta
 from fastapi import HTTPException
 
 from .agent import local_agent_insight, openrouter_summary
-from .analytics import DEFAULT_LIMITS, bucket_start, compute_features, health_score, normalized_limits, safety_decision
+from .analytics import DEFAULT_LIMITS, compute_features, health_score, normalized_limits, safety_decision
 from .auth import create_token, hash_password, verify_password
 from .config import DEFAULT_SYSTEM_ID
 from .db import get_db, row_to_dict, rows_to_dicts
 
 
 RANGE_DAYS = {"daily": 1, "weekly": 7, "monthly": 30}
+RANGE_ALIASES = {"last_ten_minutes": "last_10_minutes", "ten_minutes": "last_10_minutes", "ytd": "year_to_date"}
+
+
+def range_start(range_name: str = "daily") -> str:
+    selected = RANGE_ALIASES.get(range_name, range_name)
+    now = datetime.utcnow()
+    if selected == "last_10_minutes":
+        return (now - timedelta(minutes=10)).isoformat(timespec="seconds")
+    if selected == "year_to_date":
+        return datetime(now.year, 1, 1).isoformat(timespec="seconds")
+    days = RANGE_DAYS.get(selected, 1)
+    return (now - timedelta(days=days)).isoformat(timespec="seconds")
 
 
 def authenticate(email: str, password: str) -> dict:
@@ -161,6 +173,7 @@ def process_reading(data: dict, source: str = "live") -> dict:
             "temperature": float(data["temperature"]),
             "humidity": float(data["humidity"]),
         }
+        reading["power_kw"] = round((reading["voltage"] * reading["current"]) / 1000, 2)
         limits = safety_limits_for_system(db, system_id)
         recent = rows_to_dicts(db.execute("SELECT * FROM readings WHERE system_id=? ORDER BY timestamp DESC LIMIT 20", (system_id,)).fetchall())
         features = compute_features([reading, *recent])
@@ -241,8 +254,7 @@ def systems_for_user(user: dict) -> list[dict]:
 
 
 def system_detail(system_id: str, user: dict, range_name: str = "daily") -> dict:
-    days = RANGE_DAYS.get(range_name, 1)
-    start = bucket_start(days)
+    start = range_start(range_name)
     with get_db() as db:
         system = assert_system_access(db, system_id, user)
         readings = rows_to_dicts(db.execute("SELECT * FROM readings WHERE system_id=? AND timestamp>=? ORDER BY timestamp", (system_id, start)).fetchall())
@@ -257,8 +269,7 @@ def system_detail(system_id: str, user: dict, range_name: str = "daily") -> dict
 
 
 def areas_summary(user: dict, range_name: str = "daily") -> list[dict]:
-    days = RANGE_DAYS.get(range_name, 1)
-    start = bucket_start(days)
+    start = range_start(range_name)
     with get_db() as db:
         rows = rows_to_dicts(db.execute(
             """
