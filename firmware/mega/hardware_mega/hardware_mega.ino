@@ -59,25 +59,25 @@ const char* prevState = "NORM";
 float lastVoltage = 0;
 float lastCurrent = 0;
 float lastTemp = 0;
+float lastHumidity = 60.0;
 
 // --- LCD Update ---
 void updateLCD() {
   lcd.clear();
 
   lcd.setCursor(0, 0);
-  lcd.print("V:");
   lcd.print(lastVoltage, 0);
-  lcd.print(" I:");
+  lcd.print("V ");
   lcd.print(lastCurrent, 1);
-  lcd.print(" T:");
+  lcd.print("A ");
   lcd.print(lastTemp, 0);
+  lcd.print("C");
 
   lcd.setCursor(0, 1);
   lcd.print(currentState);
   lcd.print(" ");
-  lcd.print(relay1On ? "1:ON " : "1:OFF");
-  lcd.print(" ");
-  lcd.print(relay2On ? "2:ON" : "2:OFF");
+  lcd.print(relay1On ? "R1ON " : "R1OF ");
+  lcd.print(relay2On ? "R2ON" : "R2OF");
 }
 
 // --- LED Control ---
@@ -143,6 +143,45 @@ void processCommand(String cmd) {
   updateLCD();
 }
 
+// --- Real Sensor Reading (Hardware mode) ---
+#ifdef MODE_HARDWARE
+float readVoltageRMS() {
+  const int samples = 200;
+  const float vRef = 5.0;
+  const float adcMax = 1023.0;
+  const float sensitivity = 0.00179; // calibrated against 220V mains
+  long sumSq = 0;
+  for (int i = 0; i < samples; i++) {
+    int raw = analogRead(VOLT_POT_PIN);
+    float centered = (raw - 512) * (vRef / adcMax);
+    sumSq += (long)((centered * 1000) * (centered * 1000));
+    delayMicroseconds(100);
+  }
+  float rms = sqrt(sumSq / (float)samples) / 1000.0;
+  return rms / sensitivity;
+}
+
+float readCurrentRMS() {
+  const int samples = 1000;
+  const float vRef = 5.0;
+  const float adcMax = 1023.0;
+  const float sensitivity = 0.021; // 30A model, calibrated against 1100W load
+  long sumSq = 0;
+  int minVal = 1023, maxVal = 0;
+  for (int i = 0; i < samples; i++) {
+    int raw = analogRead(CURR_POT_PIN);
+    if (raw < minVal) minVal = raw;
+    if (raw > maxVal) maxVal = raw;
+    float centered = (raw - 512) * (vRef / adcMax);
+    sumSq += (long)((centered * 1000) * (centered * 1000));
+    delayMicroseconds(100);
+  }
+  float rms = sqrt(sumSq / (float)samples) / 1000.0;
+  float amps = rms / sensitivity;
+  return amps < 0.2 ? 0.0 : amps;
+}
+#endif
+
 void setup() {
   Serial.begin(9600);
 #ifdef MODE_HARDWARE
@@ -170,6 +209,7 @@ void setup() {
   digitalWrite(RELAY2_PIN, LOW);
   setLED("GREEN");
 
+
   delay(1000);
   currentState = "NORM";
   updateLCD();
@@ -195,14 +235,20 @@ void loop() {
   if (millis() - lastSendTime > SEND_INTERVAL) {
     lastSendTime = millis();
 
+#ifdef MODE_HARDWARE
+    lastVoltage = readVoltageRMS();
+    lastCurrent = readCurrentRMS();
+    lastTemp = analogRead(TEMP_POT_PIN) * (5.0 / 1023.0) * 100.0 - 91.0;
+    float humidity = lastHumidity;
+#else
     int rawV = analogRead(VOLT_POT_PIN);
     int rawI = analogRead(CURR_POT_PIN);
     int rawT = analogRead(TEMP_POT_PIN);
-
     lastVoltage     = map(rawV, 0, 1023, 1500, 2800) / 10.0;
     lastCurrent     = map(rawI, 0, 1023, 0, 80) / 10.0;
     lastTemp        = map(rawT, 0, 1023, 150, 550) / 10.0;
     float humidity   = 60.0;
+#endif
 
     // Send CSV to bridge/ESP32
     ESP_SERIAL.print(lastVoltage, 1);

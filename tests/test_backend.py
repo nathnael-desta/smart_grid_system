@@ -1,13 +1,15 @@
 import os
 import tempfile
 import unittest
+from datetime import datetime, timedelta
 
 fd, path = tempfile.mkstemp()
 os.close(fd)
 os.environ["GRID_DB_PATH"] = path
+os.environ["OPENROUTER_API_KEY"] = ""
 
 from backend.app.seed import seed_demo
-from backend.app.services import authenticate, areas_summary, csv_export, process_reading, system_detail, systems_for_user, update_safety_limits
+from backend.app.services import authenticate, areas_summary, csv_export, process_reading, range_start, system_detail, systems_for_user, update_safety_limits
 from backend.app.analytics import effective_limits_for_temperature, normalized_limits
 
 
@@ -15,7 +17,7 @@ class BackendFlowTest(unittest.TestCase):
     def setUp(self):
         seed_demo(force=True)
         self.admin = authenticate("admin@elpa.local", "admin123")["user"]
-        self.client = authenticate("client@company.local", "client123")["user"]
+        self.client = authenticate("client@client.local", "client123")["user"]
 
     def test_seeded_users_and_systems(self):
         systems = systems_for_user(self.admin)
@@ -60,6 +62,30 @@ class BackendFlowTest(unittest.TestCase):
         self.assertGreaterEqual(len(areas), 3)
         csv_text = csv_export("SYS-HW-001", self.client, "daily")
         self.assertIn("timestamp,voltage,current", csv_text)
+
+    def test_last_ten_minutes_range_filters_recent_readings(self):
+        detail = system_detail("SYS-HW-001", self.client, "last_10_minutes")
+        start = datetime.fromisoformat(range_start("last_10_minutes"))
+        self.assertTrue(detail["readings"])
+        self.assertTrue(all(datetime.fromisoformat(row["timestamp"]) >= start for row in detail["readings"]))
+        self.assertLessEqual(len(detail["readings"]), 2)
+
+    def test_year_to_date_range_starts_at_january_first(self):
+        start = datetime.fromisoformat(range_start("year_to_date"))
+        now = datetime.utcnow()
+        self.assertEqual(start, datetime(now.year, 1, 1))
+
+        detail = system_detail("SYS-HW-001", self.client, "year_to_date")
+        self.assertEqual(detail["range"], "year_to_date")
+        self.assertTrue(all(datetime.fromisoformat(row["timestamp"]) >= start for row in detail["readings"]))
+
+    def test_existing_day_ranges_keep_expected_windows(self):
+        now = datetime.utcnow()
+        expected = {"daily": timedelta(days=1), "weekly": timedelta(days=7), "monthly": timedelta(days=30)}
+        for name, duration in expected.items():
+            with self.subTest(range=name):
+                start = datetime.fromisoformat(range_start(name))
+                self.assertAlmostEqual((now - start).total_seconds(), duration.total_seconds(), delta=5)
 
 
 if __name__ == "__main__":
