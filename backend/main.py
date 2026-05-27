@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 
 from fastapi import Depends, FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
 from .app.auth import current_user, require_admin
+from .app.db import get_db
 from .app.schema import CustomerCreate, GridState, LoginRequest, PasswordResetConfirm, PasswordResetRequest, SafetyLimits, SensorReading
 from .app.seed import seed_demo
 from .app.services import (
@@ -33,6 +35,7 @@ app.add_middleware(
 
 grid = GridState()
 connected_devices: dict[str, WebSocket] = {}
+shed_latches: dict[str, dict] = {}
 
 
 @app.on_event("startup")
@@ -115,6 +118,23 @@ def get_status():
     }
 
 
+@app.get("/systems/{system_id}/latch")
+def get_latch(system_id: str):
+    latch = shed_latches.get(system_id)
+    if latch:
+        return {"latched": True, **latch}
+    return {"latched": False}
+
+
+@app.post("/systems/{system_id}/reset")
+def reset_latch(system_id: str, user: dict = Depends(current_user)):
+    shed_latches.pop(system_id, None)
+    with get_db() as db:
+        db.execute("UPDATE systems SET status='NORMAL' WHERE id=?", (system_id,))
+        db.execute("UPDATE load_components SET state='ON', current_kw=rated_kw*0.65 WHERE system_id=?", (system_id,))
+    return {"status": "reset", "system_id": system_id}
+
+
 @app.websocket("/ws/esp32")
 async def websocket_esp32(ws: WebSocket):
     await ws.accept()
@@ -138,6 +158,37 @@ async def websocket_esp32(ws: WebSocket):
                 await ws.send_text(json.dumps({"error": f"bad data: {exc}"}))
                 continue
             response = process_reading(reading.model_dump(), source="live")
+            system_id = response.get("system_id", "SYS-HW-001")
+
+            severity = {"NONE": 0, "SHED_P3": 1, "SHED_ALL": 2}
+            new_sev = severity.get(response["action"], 0)
+            current_latch = shed_latches.get(system_id)
+            latch_sev = severity.get(current_latch["action"], 0) if current_latch else 0
+
+            if new_sev >= latch_sev and new_sev > 0:
+                shed_latches[system_id] = {
+                    "action": response["action"],
+                    "reason": response["reason"],
+                    "latched_at": datetime.utcnow().isoformat(timespec="seconds"),
+                }
+            elif current_latch:
+                latch = current_latch
+                response["action"] = latch["action"]
+                response["reason"] = f"LATCHED: {latch['reason']}"
+                response["anomaly"] = True
+                response["led"] = "RED" if latch["action"] == "SHED_ALL" else "YELLOW"
+                response["relay1"] = "OFF"
+                response["relay2"] = "OFF" if latch["action"] == "SHED_ALL" else "ON"
+                with get_db() as db:
+                    status = "CRITICAL" if latch["action"] == "SHED_ALL" else "WARNING"
+                    db.execute("UPDATE systems SET status=? WHERE id=?", (status, system_id))
+                    if latch["action"] == "SHED_ALL":
+                        db.execute("UPDATE load_components SET state='OFF', current_kw=0 WHERE system_id=?", (system_id,))
+                    else:
+                        db.execute("UPDATE load_components SET state=CASE WHEN priority=3 THEN 'OFF' ELSE 'ON' END, current_kw=CASE WHEN priority=3 THEN 0 ELSE rated_kw*0.60 END WHERE system_id=?", (system_id,))
+
+            response["latched"] = system_id in shed_latches
+
             grid.latest = reading
             grid.readings_count += 1
             grid.anomaly = bool(response["anomaly"])

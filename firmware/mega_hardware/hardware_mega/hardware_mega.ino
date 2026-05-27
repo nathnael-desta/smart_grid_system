@@ -8,7 +8,6 @@
  */
 
 #include <LiquidCrystal.h>
-#include <DHT.h>
 
 // ============================================================
 // MODE SELECTION — uncomment ONE of these:
@@ -35,8 +34,6 @@
 #define LED_G_PIN     10
 #define LED_B_PIN     11
 #define BUZZER_PIN    12
-#define DHT_PIN       22
-#define DHT_TYPE      DHT11
 
 // LCD pins: RS=2, EN=3, D4=4, D5=5, D6=6, D7=13
 #define LCD_RS  2
@@ -47,7 +44,6 @@
 #define LCD_D7  13
 
 LiquidCrystal lcd(LCD_RS, LCD_EN, LCD_D4, LCD_D5, LCD_D6, LCD_D7);
-DHT dht(DHT_PIN, DHT_TYPE);
 
 // --- State ---
 unsigned long lastSendTime = 0;
@@ -64,25 +60,25 @@ float lastVoltage = 0;
 float lastCurrent = 0;
 float lastTemp = 0;
 float lastHumidity = 60.0;
+float tempOffset = 0;
 
 // --- LCD Update ---
 void updateLCD() {
   lcd.clear();
 
   lcd.setCursor(0, 0);
-  lcd.print("V:");
   lcd.print(lastVoltage, 0);
-  lcd.print(" I:");
+  lcd.print("V ");
   lcd.print(lastCurrent, 1);
-  lcd.print(" T:");
+  lcd.print("A ");
   lcd.print(lastTemp, 0);
+  lcd.print("C");
 
   lcd.setCursor(0, 1);
   lcd.print(currentState);
   lcd.print(" ");
-  lcd.print(relay1On ? "1:ON " : "1:OFF");
-  lcd.print(" ");
-  lcd.print(relay2On ? "2:ON" : "2:OFF");
+  lcd.print(relay1On ? "R1:ON " : "R1:OF ");
+  lcd.print(relay2On ? "R2:ON" : "R2:OF");
 }
 
 // --- LED Control ---
@@ -105,6 +101,12 @@ void setLED(const char* color) {
 // --- Process Commands ---
 void processCommand(String cmd) {
   cmd.trim();
+  String reason = "";
+  if (cmd.startsWith("CMD:SHED_ALL:") || cmd.startsWith("CMD:SHED_P3:")) {
+    int sep = cmd.indexOf(':', 4);
+    reason = cmd.substring(sep + 1);
+    cmd = cmd.substring(0, sep);
+  }
   if (cmd == "CMD:SHED_ALL") {
     digitalWrite(RELAY1_PIN, HIGH);
     digitalWrite(RELAY2_PIN, HIGH);
@@ -118,7 +120,8 @@ void processCommand(String cmd) {
       lastBuzzerReminder = millis();
     }
     currentState = "CRIT";
-    Serial.println("[STATUS] CRITICAL — Both relays OFF");
+    Serial.print("[STATUS] CRITICAL — Both relays OFF | ");
+    Serial.println(reason);
   } else if (cmd == "CMD:SHED_P3") {
     digitalWrite(RELAY1_PIN, HIGH);
     relay1On = false;
@@ -130,7 +133,8 @@ void processCommand(String cmd) {
       lastBuzzerReminder = millis();
     }
     currentState = "WARN";
-    Serial.println("[STATUS] WARNING — Relay 1 (P3 load) OFF");
+    Serial.print("[STATUS] WARNING — Relay 1 OFF | ");
+    Serial.println(reason);
   } else if (cmd == "CMD:NORMAL") {
     if (!relay1On) {
       digitalWrite(RELAY1_PIN, LOW);
@@ -150,15 +154,35 @@ void processCommand(String cmd) {
 
 // --- Real Sensor Reading (Hardware mode) ---
 #ifdef MODE_HARDWARE
+float readVcc() {
+  ADMUX = _BV(REFS0) | _BV(MUX4) | _BV(MUX3) | _BV(MUX2) | _BV(MUX1);
+  delay(2);
+  ADCSRA |= _BV(ADSC);
+  while (bit_is_set(ADCSRA, ADSC));
+  long result = ADCL;
+  result |= ADCH << 8;
+  return 1.1 * 1023.0 / result;
+}
+
 float readVoltageRMS() {
   const int samples = 200;
-  const float vRef = 5.0;
+  const float vRef = readVcc();
   const float adcMax = 1023.0;
-  const float sensitivity = 0.0017; // calibrate with multimeter
+  const float sensitivity = 0.00194;
+
+  // First pass: find actual DC center (pot shifts bias away from 2.5V)
+  long sum = 0;
+  for (int i = 0; i < samples; i++) {
+    sum += analogRead(VOLT_POT_PIN);
+    delayMicroseconds(100);
+  }
+  float center = sum / (float)samples;
+
+  // Second pass: RMS relative to actual center
   long sumSq = 0;
   for (int i = 0; i < samples; i++) {
     int raw = analogRead(VOLT_POT_PIN);
-    float centered = (raw - 512) * (vRef / adcMax);
+    float centered = (raw - center) * (vRef / adcMax);
     sumSq += (long)((centered * 1000) * (centered * 1000));
     delayMicroseconds(100);
   }
@@ -167,19 +191,33 @@ float readVoltageRMS() {
 }
 
 float readCurrentRMS() {
-  const int samples = 200;
-  const float vRef = 5.0;
+  const int samples = 1000;
+  const float vRef = readVcc();
   const float adcMax = 1023.0;
-  const float sensitivity = 0.185; // 5A model; 0.100 for 20A; 0.066 for 30A
+  const float sensitivity = 0.021; // 30A model, calibrated against 1100W load
   long sumSq = 0;
+  int minVal = 1023, maxVal = 0;
   for (int i = 0; i < samples; i++) {
     int raw = analogRead(CURR_POT_PIN);
+    if (raw < minVal) minVal = raw;
+    if (raw > maxVal) maxVal = raw;
     float centered = (raw - 512) * (vRef / adcMax);
     sumSq += (long)((centered * 1000) * (centered * 1000));
     delayMicroseconds(100);
   }
   float rms = sqrt(sumSq / (float)samples) / 1000.0;
-  return rms / sensitivity;
+  float amps = rms / sensitivity;
+  return amps < 0.2 ? 0.0 : amps;
+}
+
+float readTemperature() {
+  long sum = 0;
+  for (int i = 0; i < 100; i++) {
+    sum += analogRead(TEMP_POT_PIN);
+    delayMicroseconds(200);
+  }
+  float avg = sum / 100.0;
+  return avg * (readVcc() / 1023.0) * 100.0 - tempOffset;
 }
 #endif
 
@@ -211,7 +249,16 @@ void setup() {
   setLED("GREEN");
 
 #ifdef MODE_HARDWARE
-  dht.begin();
+  delay(1000);
+  long tempSum = 0;
+  for (int i = 0; i < 200; i++) {
+    tempSum += analogRead(TEMP_POT_PIN);
+    delay(5);
+  }
+  float rawTemp = (tempSum / 200.0) * (readVcc() / 1023.0) * 100.0;
+  tempOffset = rawTemp - 20.0;
+  Serial.print("Temp auto-cal offset: ");
+  Serial.println(tempOffset);
 #endif
 
   delay(1000);
@@ -240,14 +287,13 @@ void loop() {
     lastSendTime = millis();
 
 #ifdef MODE_HARDWARE
-    lastVoltage = readVoltageRMS();
-    lastCurrent = readCurrentRMS();
-    float t = dht.readTemperature();
-    float h = dht.readHumidity();
-    if (!isnan(t) && !isnan(h)) {
-      lastTemp = t;
-      lastHumidity = h;
+    float v = readVoltageRMS();
+    if (lastVoltage > 0 && abs(v - lastVoltage) > 40) {
+      v = readVoltageRMS();
     }
+    lastVoltage = v;
+    lastCurrent = readCurrentRMS();
+    lastTemp = readTemperature();
     float humidity = lastHumidity;
 #else
     int rawV = analogRead(VOLT_POT_PIN);

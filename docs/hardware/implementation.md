@@ -663,11 +663,21 @@ float readVoltageRMS() {
     const int samples = 200;
     const float vRef = 5.0;
     const float adcMax = 1023.0;
-    const float sensitivity = 0.0017; // calibrate with multimeter
+    const float sensitivity = 0.00194; // calibrated against 220V mains
+
+    // First pass: find actual DC center (pot shifts bias away from 2.5V)
+    long sum = 0;
+    for (int i = 0; i < samples; i++) {
+        sum += analogRead(VOLT_POT_PIN);
+        delayMicroseconds(100);
+    }
+    float center = sum / (float)samples;
+
+    // Second pass: RMS relative to actual center
     long sumSq = 0;
     for (int i = 0; i < samples; i++) {
         int raw = analogRead(VOLT_POT_PIN);
-        float centered = (raw - 512) * (vRef / adcMax);
+        float centered = (raw - center) * (vRef / adcMax);
         sumSq += (long)((centered * 1000) * (centered * 1000));
         delayMicroseconds(100);
     }
@@ -675,6 +685,8 @@ float readVoltageRMS() {
     return rms / sensitivity;
 }
 ```
+
+**Why the dynamic center matters:** The ZMPT101B outputs an AC signal biased at ~2.5V (ADC 512). When the pot attenuates the signal, it also pulls the DC bias toward GND. With a hardcoded center of 512, the function interprets that DC shift as a huge AC signal (e.g., 1100V). The two-pass approach measures the actual DC offset first, then calculates RMS relative to it.
 
 Replace `lastVoltage = map(rawV, 0, 1023, 1500, 2800) / 10.0;` with `lastVoltage = readVoltageRMS();`
 

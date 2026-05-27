@@ -35,7 +35,7 @@ ls -la /dev/tnt0 /dev/tnt1
 cd ~/code/final_year_project
 uvicorn backend.main:app --host 0.0.0.0 --port 8000
 ```
-
+changer
 ### Terminal 3: Start the Python bridge
 
 ```bash

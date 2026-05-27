@@ -30,6 +30,7 @@ type ComponentLoad = { id: number; name: string; priority: number; critical: num
 type Insight = { id: number; event_type: string; risk_score: number; summary: string; recommendation: string; source: string; action: string; timestamp: string };
 type Incident = { id: number; severity: string; title: string; description: string; action: string; started_at: string };
 type NotificationLog = { id: number; channel: string; recipient: string; message: string; status: string; timestamp: string };
+type LatchInfo = { latched: boolean; action?: string; reason?: string; latched_at?: string };
 type AreaSummary = { id: number; name: string; center_lat: number; center_lng: number; radius_km: number; systems_count: number; avg_voltage: number; avg_current: number; avg_health: number };
 type DraftSystem = { system_id: string; name: string; latitude: number; longitude: number; area_id?: number };
 type RangeKey = "last_10_minutes" | "daily" | "weekly" | "monthly" | "year_to_date";
@@ -124,6 +125,7 @@ function App() {
   const [range, setRange] = useState<RangeKey>("daily");
   const [query, setQuery] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [latch, setLatch] = useState<LatchInfo | null>(null);
 
   useEffect(() => {
     if (!token) return;
@@ -150,6 +152,20 @@ function App() {
     const timer = setInterval(loadDetail, 3000);
     return () => clearInterval(timer);
   }, [token, selected, range]);
+
+  useEffect(() => {
+    if (!selected) { setLatch(null); return; }
+    const loadLatch = () => fetch(`${API}/systems/${selected}/latch`).then(r => r.json()).then((data: LatchInfo) => setLatch(data.latched ? data : null));
+    loadLatch();
+    const timer = setInterval(loadLatch, 3000);
+    return () => clearInterval(timer);
+  }, [selected]);
+
+  async function resetSystem() {
+    if (!selected) return;
+    await api(`/systems/${selected}/reset`, token, { method: "POST" });
+    setLatch(null);
+  }
 
   if (!token || !user) return <Login onLogin={(t, u) => { localStorage.setItem("grid_token", t); setToken(t); setUser(u); }} />;
 
@@ -217,7 +233,7 @@ function App() {
         <Metric title={`${rangeLabel(range)} avg current`} value={`${fmt(summary.avg_current)} A`} caption={`Latest: ${fmt(latest?.current)} A`} />
         <Metric title={riskInfo.label} value={`${Math.round(risk * 100)}%`} caption={riskInfo.text} tone={riskInfo.tone} />
       </section>
-      <DecisionPanel detail={detail} />
+      <DecisionPanel detail={detail} latch={latch} onReset={resetSystem} />
       <RangeSummaryPanel summary={summary} range={range} />
       <section className="main-grid lower">
         <Panel title="System detail" action={<button className="download" onClick={exportCsv}><Download size={16} /> CSV</button>}>
@@ -352,11 +368,15 @@ function StageTooltip({ active, payload, label }: any) {
     {row.reason && <small>{row.reason}</small>}
   </div>;
 }
-function DecisionPanel({ detail }: { detail: Detail | null }) {
+function DecisionPanel({ detail, latch, onReset }: { detail: Detail | null; latch: LatchInfo | null; onReset: () => void }) {
   const latest = detail?.readings[detail.readings.length - 1];
   const action = actionCopy(latest?.action);
   return <section className={`decision-panel ${action.tone}`}>
     <div><span>Safety governor decision</span><strong>{action.title}</strong><p>{action.text}</p></div>
+    {latch && <div className="latch-banner">
+      <div><strong>System latched</strong><p>{latch.reason}</p><p>Relays will stay off until you manually reset the system.</p></div>
+      <button className="reset-btn" onClick={onReset}>Reset System</button>
+    </div>}
     <div className="relay-grid">
       {(detail?.components || []).map(c => <div key={c.id} className={`relay-tile ${c.state === "ON" ? "on" : "off"}`}><small>Relay {c.priority === 3 ? "1" : "2"}</small><b>{c.name.replace("Priority 3 ", "").replace("Priority 2 ", "")}</b><span>{c.state}</span></div>)}
     </div>

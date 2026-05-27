@@ -183,6 +183,11 @@ th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--li
 th { color: var(--muted); font-size: 13px; }
 tbody tr { transition: background var(--motion), transform var(--motion); }
 tbody tr:hover { background: white; transform: translateX(3px); }
+.latch-banner { background: #fef3c7; border: 2px solid var(--warning); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; grid-column: 1 / -1; }
+.latch-banner div { flex: 1; }
+.latch-banner strong { display: block; color: #92400e; font-size: 15px; margin-bottom: 4px; }
+.latch-banner p { margin: 0; font-size: 13px; color: #92400e; line-height: 1.5; }
+.reset-btn { background: var(--critical) !important; border-color: var(--critical) !important; color: white !important; white-space: nowrap; font-weight: 700; padding: 10px 20px !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; scroll-behavior: auto !important; }
   button:hover, .download:hover, nav button:hover, .segmented button:hover, .metric:hover, .panel:hover, .decision-panel:hover, .limits-panel:hover, .range-summary:hover, .relay-tile:hover, .map:hover, .system-draft:hover, .recommendation:hover, .ai-card:hover, .notification-card:hover, tbody tr:hover { transform: none; box-shadow: none; }

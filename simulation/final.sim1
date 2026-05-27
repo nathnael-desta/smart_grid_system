@@ -6,7 +6,7 @@
 
 <item itemtype="Potentiometer" CircId="Potentiometer-32" mainComp="false" ShowProp="Resistance" Show_id="true" Show_Val="true" Pos="472,284" rotation="0" hflip="1" vflip="1" label="temp_sensor_pot" idLabPos="-54.4259,-36.9167" labelrot="0" valLabPos="15,-20" valLabRot="0" Resistance="1 kΩ" Value_Ohm="847 Ω" Slider="false" Scale="1" />
 
-<item itemtype="Potentiometer" CircId="Potentiometer-35" mainComp="false" ShowProp="Resistance" Show_id="true" Show_Val="true" Pos="320,-116" rotation="0" hflip="1" vflip="1" label="voltage_sensor_potentiometer" idLabPos="-80.0258,-38.4958" labelrot="0" valLabPos="15,-20" valLabRot="0" Resistance="1 kΩ" Value_Ohm="824 Ω" Slider="false" Scale="1" />
+<item itemtype="Potentiometer" CircId="Potentiometer-35" mainComp="false" ShowProp="Resistance" Show_id="true" Show_Val="true" Pos="320,-116" rotation="0" hflip="1" vflip="1" label="voltage_sensor_potentiometer" idLabPos="-80.0258,-38.4958" labelrot="0" valLabPos="15,-20" valLabRot="0" Resistance="1 kΩ" Value_Ohm="173 Ω" Slider="false" Scale="1" />
 
 <item itemtype="Fixed Voltage" CircId="Fixed Voltage-59" mainComp="false" Show_id="true" Show_Val="false" Pos="100,-264" rotation="-90" hflip="-1" vflip="-1" label="Live" idLabPos="-65.186,-0.991169" labelrot="450" valLabPos="-16,8" valLabRot="0" Voltage="5 V" Out="true" />
 
@@ -70,7 +70,7 @@
 
 <item itemtype="Resistor" CircId="Resistor-153" mainComp="false" ShowProp="Resistance" Show_id="false" Show_Val="true" Pos="-492,276" rotation="0" hflip="1" vflip="1" label="Resistor-153" idLabPos="-16,-24" labelrot="0" valLabPos="-11.97,-14.7036" valLabRot="0" Resistance="220 Ω" />
 
-<item itemtype="SerialPort" CircId="SerialPort-156" mainComp="false" Show_id="true" Show_Val="false" Pos="-340,-140" rotation="0" hflip="1" vflip="1" label="esp_32_sim" idLabPos="-20,-32" labelrot="0" valLabPos="-16,20" valLabRot="0" Auto="false" Port="/dev/ttys003" Baudrate="9600 _Bd" DataBits="8 _bits" StopBits="1 _bits" SerialMon="false" />
+<item itemtype="SerialPort" CircId="SerialPort-156" mainComp="false" Show_id="true" Show_Val="false" Pos="-340,-140" rotation="0" hflip="1" vflip="1" label="esp_32_sim" idLabPos="-20,-32" labelrot="0" valLabPos="-16,20" valLabRot="0" Auto="false" Port="/dev/tnt1" Baudrate="9600 _Bd" DataBits="8 _bits" StopBits="1 _bits" SerialMon="false" />
 
 <item itemtype="Hd44780" CircId="Hd44780-158" mainComp="false" Show_id="true" Show_Val="false" Pos="-140,-264" rotation="0" hflip="1" vflip="1" label="Hd44780-158" idLabPos="70,-82" labelrot="0" valLabPos="-16,20" valLabRot="0" Rows="2" Cols="16" />
 
@@ -102,6 +102,8 @@
 
 <item itemtype="Switch" CircId="Switch-229" mainComp="false" Show_id="true" Show_Val="false" Pos="432,344" rotation="0" hflip="1" vflip="1" label="switch_3" idLabPos="-19.9454,18.742" labelrot="0" valLabPos="-16,20" valLabRot="0" Norm_Close="false" DT="false" Poles="1" />
 
+<item itemtype="Potentiometer" CircId="Potentiometer-230" mainComp="false" ShowProp="Resistance" Show_id="true" Show_Val="true" Pos="320,-36" rotation="0" hflip="1" vflip="1" label="volt_fluctuator" idLabPos="32.0191,-30.6255" labelrot="0" valLabPos="15,-20" valLabRot="0" Resistance="1 kΩ" Value_Ohm="0 Ω" Slider="false" Scale="1" />
+
 <item itemtype="Node" CircId="Node-123" mainComp="false" Pos="-172,256" />
 
 <item itemtype="Node" CircId="Node-128" mainComp="false" Pos="612,384" />
@@ -127,6 +129,8 @@
 <item itemtype="Node" CircId="Node-209" mainComp="false" Pos="100,-160" />
 
 <item itemtype="Node" CircId="Node-224" mainComp="false" Pos="40,144" />
+
+<item itemtype="Node" CircId="Node-231" mainComp="false" Pos="348,-36" />
 
 <item itemtype="Connector" uid="Connector-156" startpinid="Mega-30-A1" endpinid="Potentiometer-31-PinM" pointList="-228,208,-148,208,-148,152,24,152,24,104" />
 
@@ -182,8 +186,6 @@
 
 <item itemtype="Connector" uid="Connector-303" startpinid="Node-159-2" endpinid="Node-155-1" pointList="-512,396,-512,364" />
 
-<item itemtype="Connector" uid="Connector-229" startpinid="Mega-30-A0" endpinid="Potentiometer-35-PinM" pointList="-228,216,76,216,76,156,320,156,320,-100" />
-
 <item itemtype="Connector" uid="Connector-372" startpinid="Potentiometer-32-PinB" endpinid="Node-143-1" pointList="488,284,564,284,564,512,20,512,20,304" />
 
 <item itemtype="Connector" uid="Connector-375" startpinid="RelaySPST-60-inductor-lPin" endpinid="Node-184-0" pointList="308,232,340,232,340,360" />
@@ -197,8 +199,6 @@
 <item itemtype="Connector" uid="Connector-377" startpinid="Node-137-1" endpinid="Node-185-0" pointList="164,284,164,472,340,472" />
 
 <item itemtype="Connector" uid="Connector-374" startpinid="Node-184-1" endpinid="Node-185-1" pointList="340,360,340,472" />
-
-<item itemtype="Connector" uid="Connector-251" startpinid="Node-137-2" endpinid="Potentiometer-35-PinA" pointList="164,284,164,-4,280,-4,280,-116,304,-116" />
 
 <item itemtype="Connector" uid="Connector-250" startpinid="Node-123-1" endpinid="Node-137-0" pointList="-172,256,-172,284,164,284" />
 
@@ -226,8 +226,6 @@
 
 <item itemtype="Connector" uid="Connector-513" startpinid="Node-143-0" endpinid="Node-224-2" pointList="20,304,20,188,40,188,40,144" />
 
-<item itemtype="Connector" uid="Connector-514" startpinid="Node-224-1" endpinid="Potentiometer-35-PinB" pointList="40,144,348,144,348,-116,336,-116" />
-
 <item itemtype="Connector" uid="Connector-522" startpinid="Lamp-225-lPin" endpinid="Node-202-1" pointList="524,216,612,216,612,344" />
 
 <item itemtype="Connector" uid="Connector-529" startpinid="RelaySPST-60-pinP2" endpinid="Switch-226-pinP0" pointList="308,216,416,216" />
@@ -237,5 +235,17 @@
 <item itemtype="Connector" uid="Connector-537" startpinid="RelaySPST-62-pinP2" endpinid="Switch-229-pinP0" pointList="304,344,416,344" />
 
 <item itemtype="Connector" uid="Connector-538" startpinid="Switch-229-switch0pinN" endpinid="Lamp-67-rPin" pointList="448,344,492,344" />
+
+<item itemtype="Connector" uid="Connector-539" startpinid="Potentiometer-230-PinB" endpinid="Node-231-1" pointList="336,-36,348,-36" />
+
+<item itemtype="Connector" uid="Connector-540" startpinid="Node-224-1" endpinid="Node-231-0" pointList="40,144,348,144,348,-36" />
+
+<item itemtype="Connector" uid="Connector-541" startpinid="Node-231-2" endpinid="Potentiometer-35-PinB" pointList="348,-36,348,-116,336,-116" />
+
+<item itemtype="Connector" uid="Connector-556" startpinid="Node-137-2" endpinid="Potentiometer-35-PinA" pointList="164,284,164,-4,280,-4,280,-116,304,-116" />
+
+<item itemtype="Connector" uid="Connector-560" startpinid="Mega-30-A0" endpinid="Potentiometer-230-PinM" pointList="-228,216,76,216,76,156,320,156,320,-20" />
+
+<item itemtype="Connector" uid="Connector-561" startpinid="Potentiometer-230-PinA" endpinid="Potentiometer-35-PinM" pointList="304,-36,304,-72,320,-72,320,-100" />
 
 </circuit>
