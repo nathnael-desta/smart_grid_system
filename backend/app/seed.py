@@ -148,28 +148,35 @@ def demo_profile_values(system_id: str, ts: datetime, rng: random.Random) -> dic
     hour = ts.hour + ts.minute / 60
     day_wave = max(0, math.sin((hour / 24) * math.pi))
     evening_peak = 1 if 17 <= hour <= 21 else 0
+    morning_spike = 1 if 6 <= hour <= 8 else 0
     midday_heat = 1 if 11 <= hour <= 16 else 0
+    fast_voltage_swing = math.sin((hour / 24) * math.tau * 5)
+    slow_voltage_swing = math.sin((ts.timetuple().tm_yday / 7) * math.tau)
 
     if system_id == "SYS-MOCK-102":
-        voltage = 214 + rng.uniform(-18, 12) - (26 * evening_peak) + (20 if hour < 5 else 0)
-        current = 2.6 + day_wave * 2.4 + evening_peak * 1.35 + rng.uniform(-0.25, 0.75)
-        temp = 29 + day_wave * 8 + evening_peak * 5 + rng.uniform(-1.0, 3.0)
-        humidity = 58 + rng.uniform(-5, 10)
+        voltage = 216 + fast_voltage_swing * 24 + slow_voltage_swing * 12 + rng.uniform(-22, 18)
+        voltage -= evening_peak * rng.uniform(42, 68)
+        voltage += morning_spike * rng.uniform(24, 44)
+        current = 2.9 + day_wave * 2.9 + evening_peak * 2.4 + morning_spike * 1.0 + rng.uniform(-0.35, 1.05)
+        temp = 30 + day_wave * 10 + evening_peak * 8 + midday_heat * 3 + rng.uniform(-1.2, 4.0)
+        humidity = 60 + rng.uniform(-8, 12)
     elif system_id == "SYS-MOCK-203":
-        voltage = 226 + rng.uniform(-5, 5) - evening_peak * rng.uniform(2, 9)
-        current = 1.6 + day_wave * 1.8 + evening_peak * 1.25 + rng.uniform(-0.2, 0.45)
-        temp = 24 + day_wave * 7 + evening_peak * 3 + rng.uniform(-0.8, 2.2)
-        humidity = 54 + rng.uniform(-4, 8)
+        voltage = 228 + fast_voltage_swing * 7 + slow_voltage_swing * 5 + rng.uniform(-7, 7)
+        voltage -= evening_peak * rng.uniform(18, 34)
+        current = 1.5 + day_wave * 1.7 + evening_peak * 2.7 + rng.uniform(-0.25, 0.65)
+        temp = 24 + day_wave * 7 + evening_peak * 6 + rng.uniform(-0.8, 2.8)
+        humidity = 54 + rng.uniform(-5, 9)
     elif system_id == "SYS-MOCK-304":
-        voltage = 229 + rng.uniform(-2.2, 2.4)
-        current = 1.1 + day_wave * 0.9 + rng.uniform(-0.1, 0.22)
-        temp = 23 + day_wave * 4 + rng.uniform(-0.7, 1.2)
-        humidity = 50 + rng.uniform(-4, 5)
+        voltage = 229 + fast_voltage_swing * 3.2 + slow_voltage_swing * 2.4 + rng.uniform(-2.8, 2.8)
+        current = 1.0 + day_wave * 1.05 + rng.uniform(-0.12, 0.32)
+        temp = 22.5 + day_wave * 4.5 + rng.uniform(-0.8, 1.4)
+        humidity = 50 + rng.uniform(-5, 6)
     elif system_id == "SYS-MOCK-405":
-        voltage = 224 + rng.uniform(-4, 6)
-        current = 2.2 + day_wave * 1.9 + midday_heat * 0.9 + rng.uniform(-0.2, 0.55)
-        temp = 27 + day_wave * 10 + midday_heat * 5 + rng.uniform(-0.6, 2.8)
-        humidity = 61 + rng.uniform(-6, 8)
+        voltage = 223 + fast_voltage_swing * 12 + slow_voltage_swing * 8 + rng.uniform(-10, 12)
+        voltage -= midday_heat * rng.uniform(12, 28)
+        current = 2.0 + day_wave * 2.3 + midday_heat * 2.2 + rng.uniform(-0.25, 0.9)
+        temp = 27 + day_wave * 11 + midday_heat * 9 + rng.uniform(-0.6, 3.8)
+        humidity = 62 + rng.uniform(-8, 10)
     else:
         voltage = 228 + rng.uniform(-4, 4)
         current = 1.2 + day_wave * 2.0 + rng.uniform(-0.2, 0.45)
@@ -191,18 +198,6 @@ def ensure_demo_history_profiles(db, now: datetime | None = None) -> None:
         exists = db.execute("SELECT id FROM systems WHERE id=?", (system_id,)).fetchone()
         if not exists:
             continue
-        latest_scenario = db.execute("SELECT timestamp FROM readings WHERE system_id=? AND source='scenario' ORDER BY timestamp DESC LIMIT 1", (system_id,)).fetchone()
-        if latest_scenario:
-            try:
-                latest_ts = datetime.fromisoformat(latest_scenario["timestamp"])
-            except ValueError:
-                latest_ts = now - timedelta(days=1)
-            if latest_ts >= now - timedelta(hours=2):
-                continue
-        else:
-            scenario_count = db.execute("SELECT COUNT(*) FROM readings WHERE system_id=? AND source='scenario'", (system_id,)).fetchone()[0]
-            if scenario_count:
-                continue
         db.execute("DELETE FROM readings WHERE system_id=? AND source IN ('seed','scenario')", (system_id,))
         rng = random.Random(f"{system_id}-presentation-profile")
         history: list[dict] = []

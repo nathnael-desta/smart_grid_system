@@ -1,6 +1,6 @@
 # Feature Checklist
 
-Use this as the final review list for the operations console demo.
+Use this as the final review list for the smart grid demo.
 
 ## Hardware And Simulation Loop
 
@@ -17,7 +17,10 @@ Use this as the final review list for the operations console demo.
 - [ ] Critical state sheds both Relay 1 and Relay 2.
 - [ ] AI layer computes risk score, event type, summary, recommendation, and notification plan.
 - [ ] AI uses recent readings, historical data, fluctuation, current ramp, temperature rise, and external signals.
-- [ ] OpenRouter can be connected later with `OPENROUTER_API_KEY` without breaking local fallback behavior.
+- [x] OpenRouter-backed AI responses are used when `OPENROUTER_API_KEY` is configured, with rule-based safety data supplied as context instead of pretending local heuristics are AI.
+- [x] Floating AI chatbot can analyze seeded mock data, rolling live prototype readings, safety limits, incidents, notifications, and external signals.
+- [x] AI chatbot accepts a provided date range and summarizes system behavior for that window in natural language.
+- [x] AI chatbot keeps separate chat history for each selected system and a separate fleet-level thread.
 
 ## Admin Platform
 
@@ -62,9 +65,11 @@ Use this as the final review list for the operations console demo.
 - [ ] Frontend screens remain unbranded, use Manrope everywhere, remove rounded corners, include sharp hover/magnetic interaction states, and keep decorative UI neutral while preserving functional colors for graphs, map boundaries, status states, relay state, and risk severity.
 - [ ] Safety governor decision is visible on the dashboard.
 - [ ] Selected-system dashboard shows the current physical prototype reading for each project while keeping the trend graph tied to that project's historical scenario data.
+- [ ] Selected-system dashboard shows selected-range voltage fluctuation explicitly as its own metric card in addition to using recent fluctuation in health and risk scoring.
 - [ ] Relay ON/OFF state is visible for both appliances.
 - [ ] AI risk percentage includes a short explanation.
 - [ ] AI recommendations and notification section is displayed as readable cards.
+- [x] Floating Intercom-style AI chat launcher is available from the dashboard.
 - [ ] Last ten minutes/daily/weekly/monthly/year-to-date selector changes metrics, graph, state counts, AI history, notifications, area summaries, and CSV export.
 - [ ] Last ten minutes/daily/weekly/monthly/year-to-date selector is hidden on the main map screen and shown only after a system is selected.
 - [ ] Map is shown only on the system-selection page and is hidden after a system dashboard is opened.
@@ -75,6 +80,7 @@ Use this as the final review list for the operations console demo.
 - [ ] Seeded database includes admin user, client user, client account, areas, systems, readings, load components, external signals, AI insights, incidents, and notifications.
 - [ ] Seed systems include location coordinates for map display.
 - [ ] Seeded mock systems include distinct presentation history profiles such as historically bad, okay with peak stress, healthy baseline, and heat-sensitive industrial load.
+- [ ] Seeded mock histories exaggerate voltage fluctuation, current ramps, heat events, and relay state changes enough for presentation features to be visually obvious.
 - [ ] Mock systems project the physical prototype's latest live reading without overwriting their historical rolling scenario data.
 - [ ] Seed external data includes weather temperature, demand index, tariff level, outage risk, and summary.
 - [ ] Prototype system displays only two appliances matching the two relays.
