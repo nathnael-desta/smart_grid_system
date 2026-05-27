@@ -32,9 +32,10 @@ Use this as the final review list for the operations console demo.
 - [ ] Admin can also enter each system latitude and longitude manually.
 - [ ] Admin can view area-wide daily, weekly, and monthly telemetry.
 - [ ] Admin can inspect a single system's readings, health, trends, AI insights, incidents, and notifications.
-- [ ] Admin has a control settings page for editing every decision boundary used by the safety governor, including voltage, current, temperature, warning/shed, critical shed, recovery, and relay/load-priority limits.
+- [ ] Admin can edit each selected system's safety-governor decision boundaries from that system dashboard, including voltage, current, temperature, warning/shed, critical shed, recovery, and relay/load-priority limits.
+- [ ] Admin control settings are scoped to the selected system and are not treated as one global admin setting for every project.
 - [ ] Admin control settings clearly explain how normal, warning, critical, and shed decisions are derived from the configured controls.
-- [ ] Settings are accessed from the sidebar user card and include account/profile context plus non-immediate control settings such as safety ranges.
+- [ ] Settings are accessed from the sidebar user card and include account/profile context only.
 - [ ] Admin can create a new customer account.
 
 ## Client Platform
@@ -46,6 +47,7 @@ Use this as the final review list for the operations console demo.
 - [ ] Client can select each system from the left pane or from the map.
 - [ ] Client dashboard data is system-bound after a system is selected.
 - [ ] Client can view current readings and health.
+- [ ] Client-visible project cards use the physical prototype's latest reading while preserving each selected system's historical use-case trend.
 - [ ] Client can check power availability for a selected system or service area.
 - [ ] Client can view historic daily, weekly, and monthly reports/trends.
 - [ ] Client can see component power consumption for the two relay-controlled loads.
@@ -59,6 +61,7 @@ Use this as the final review list for the operations console demo.
 - [ ] Graph includes clear normal/warning/critical state sections.
 - [ ] Frontend screens remain unbranded, use Manrope everywhere, remove rounded corners, include sharp hover/magnetic interaction states, and keep decorative UI neutral while preserving functional colors for graphs, map boundaries, status states, relay state, and risk severity.
 - [ ] Safety governor decision is visible on the dashboard.
+- [ ] Selected-system dashboard shows the current physical prototype reading for each project while keeping the trend graph tied to that project's historical scenario data.
 - [ ] Relay ON/OFF state is visible for both appliances.
 - [ ] AI risk percentage includes a short explanation.
 - [ ] AI recommendations and notification section is displayed as readable cards.
@@ -71,6 +74,8 @@ Use this as the final review list for the operations console demo.
 
 - [ ] Seeded database includes admin user, client user, client account, areas, systems, readings, load components, external signals, AI insights, incidents, and notifications.
 - [ ] Seed systems include location coordinates for map display.
+- [ ] Seeded mock systems include distinct presentation history profiles such as historically bad, okay with peak stress, healthy baseline, and heat-sensitive industrial load.
+- [ ] Mock systems project the physical prototype's latest live reading without overwriting their historical rolling scenario data.
 - [ ] Seed external data includes weather temperature, demand index, tariff level, outage risk, and summary.
 - [ ] Prototype system displays only two appliances matching the two relays.
 

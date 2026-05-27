@@ -23,6 +23,7 @@ class BackendFlowTest(unittest.TestCase):
         systems = systems_for_user(self.admin)
         self.assertGreaterEqual(len(systems), 5)
         self.assertEqual(systems[0]["id"], "SYS-HW-001")
+        self.assertEqual(systems[1]["history_profile"], "Historically bad feeder")
 
     def test_safety_governor_critical_action(self):
         response = process_reading({"voltage": 230, "current": 5.2, "temperature": 43, "humidity": 60})
@@ -56,6 +57,22 @@ class BackendFlowTest(unittest.TestCase):
         self.assertEqual(response["action"], "NONE")
         self.assertEqual(response["safety_limits"]["current_max"], 6.0)
         self.assertEqual(response["effective_limits"]["current_max"], 6.0)
+
+    def test_mock_systems_project_physical_live_reading(self):
+        process_reading({"voltage": 170, "current": 2.0, "temperature": 25, "humidity": 60})
+        systems = systems_for_user(self.admin)
+        hardware = next(system for system in systems if system["id"] == "SYS-HW-001")
+        mock = next(system for system in systems if system["id"] == "SYS-MOCK-304")
+
+        self.assertEqual(hardware["latest_reading"]["source"], "live")
+        self.assertEqual(mock["latest_reading"]["source"], "live_mirror")
+        self.assertEqual(mock["latest_reading"]["voltage"], hardware["latest_reading"]["voltage"])
+        self.assertEqual(mock["latest_reading"]["source_system_id"], "SYS-HW-001")
+
+        detail = system_detail("SYS-MOCK-304", self.admin, "daily")
+        self.assertEqual(detail["live_reading"]["source"], "live_mirror")
+        self.assertTrue(detail["readings"])
+        self.assertTrue(all(row["source"] == "scenario" for row in detail["readings"]))
 
     def test_area_summary_and_csv_export(self):
         areas = areas_summary(self.admin, "weekly")

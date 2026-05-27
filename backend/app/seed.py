@@ -4,8 +4,19 @@ import math
 import random
 from datetime import datetime, timedelta
 
+from .analytics import DEFAULT_LIMITS, compute_features, health_score, safety_decision
 from .auth import hash_password
 from .db import get_db
+from .demo_profiles import HISTORY_PROFILES
+
+
+DEMO_SYSTEMS = [
+    ("SYS-HW-001", "Physical Prototype Gateway"),
+    ("SYS-MOCK-102", "Factory Feeder A"),
+    ("SYS-MOCK-203", "Cold Storage Microgrid"),
+    ("SYS-MOCK-304", "Water Pump Station"),
+    ("SYS-MOCK-405", "Textile Line Transformer"),
+]
 
 
 def init_db() -> None:
@@ -133,20 +144,114 @@ def init_db() -> None:
         )
 
 
+def demo_profile_values(system_id: str, ts: datetime, rng: random.Random) -> dict:
+    hour = ts.hour + ts.minute / 60
+    day_wave = max(0, math.sin((hour / 24) * math.pi))
+    evening_peak = 1 if 17 <= hour <= 21 else 0
+    midday_heat = 1 if 11 <= hour <= 16 else 0
+
+    if system_id == "SYS-MOCK-102":
+        voltage = 214 + rng.uniform(-18, 12) - (26 * evening_peak) + (20 if hour < 5 else 0)
+        current = 2.6 + day_wave * 2.4 + evening_peak * 1.35 + rng.uniform(-0.25, 0.75)
+        temp = 29 + day_wave * 8 + evening_peak * 5 + rng.uniform(-1.0, 3.0)
+        humidity = 58 + rng.uniform(-5, 10)
+    elif system_id == "SYS-MOCK-203":
+        voltage = 226 + rng.uniform(-5, 5) - evening_peak * rng.uniform(2, 9)
+        current = 1.6 + day_wave * 1.8 + evening_peak * 1.25 + rng.uniform(-0.2, 0.45)
+        temp = 24 + day_wave * 7 + evening_peak * 3 + rng.uniform(-0.8, 2.2)
+        humidity = 54 + rng.uniform(-4, 8)
+    elif system_id == "SYS-MOCK-304":
+        voltage = 229 + rng.uniform(-2.2, 2.4)
+        current = 1.1 + day_wave * 0.9 + rng.uniform(-0.1, 0.22)
+        temp = 23 + day_wave * 4 + rng.uniform(-0.7, 1.2)
+        humidity = 50 + rng.uniform(-4, 5)
+    elif system_id == "SYS-MOCK-405":
+        voltage = 224 + rng.uniform(-4, 6)
+        current = 2.2 + day_wave * 1.9 + midday_heat * 0.9 + rng.uniform(-0.2, 0.55)
+        temp = 27 + day_wave * 10 + midday_heat * 5 + rng.uniform(-0.6, 2.8)
+        humidity = 61 + rng.uniform(-6, 8)
+    else:
+        voltage = 228 + rng.uniform(-4, 4)
+        current = 1.2 + day_wave * 2.0 + rng.uniform(-0.2, 0.45)
+        temp = 24 + day_wave * 6 + rng.uniform(-0.8, 2.0)
+        humidity = 55 + rng.uniform(-5, 7)
+
+    return {
+        "timestamp": ts.isoformat(timespec="seconds"),
+        "voltage": round(voltage, 2),
+        "current": round(max(0.2, current), 2),
+        "temperature": round(temp, 2),
+        "humidity": round(humidity, 2),
+    }
+
+
+def ensure_demo_history_profiles(db, now: datetime | None = None) -> None:
+    now = now or datetime.utcnow()
+    for system_id in HISTORY_PROFILES:
+        exists = db.execute("SELECT id FROM systems WHERE id=?", (system_id,)).fetchone()
+        if not exists:
+            continue
+        latest_scenario = db.execute("SELECT timestamp FROM readings WHERE system_id=? AND source='scenario' ORDER BY timestamp DESC LIMIT 1", (system_id,)).fetchone()
+        if latest_scenario:
+            try:
+                latest_ts = datetime.fromisoformat(latest_scenario["timestamp"])
+            except ValueError:
+                latest_ts = now - timedelta(days=1)
+            if latest_ts >= now - timedelta(hours=2):
+                continue
+        else:
+            scenario_count = db.execute("SELECT COUNT(*) FROM readings WHERE system_id=? AND source='scenario'", (system_id,)).fetchone()[0]
+            if scenario_count:
+                continue
+        db.execute("DELETE FROM readings WHERE system_id=? AND source IN ('seed','scenario')", (system_id,))
+        rng = random.Random(f"{system_id}-presentation-profile")
+        history: list[dict] = []
+        for minutes in range(30 * 24 * 60, -1, -30):
+            reading = demo_profile_values(system_id, now - timedelta(minutes=minutes), rng)
+            features = compute_features([*history[-20:], reading])
+            safety = safety_decision(reading, DEFAULT_LIMITS)
+            score = health_score(reading, features, DEFAULT_LIMITS)
+            history.append({**reading, "action": safety["action"], "anomaly": int(safety["anomaly"]), "reason": safety["reason"], "health_score": score})
+            db.execute(
+                "INSERT INTO readings(system_id,timestamp,voltage,current,temperature,humidity,action,anomaly,reason,health_score,source) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    system_id,
+                    reading["timestamp"],
+                    reading["voltage"],
+                    reading["current"],
+                    reading["temperature"],
+                    reading["humidity"],
+                    safety["action"],
+                    int(safety["anomaly"]),
+                    safety["reason"],
+                    score,
+                    "scenario",
+                ),
+            )
+        latest = history[-1]
+        db.execute(
+            "UPDATE systems SET status=?, health_score=? WHERE id=?",
+            ("CRITICAL" if latest["action"] == "SHED_ALL" else "WARNING" if latest["action"] == "SHED_P3" else "NORMAL", latest["health_score"], system_id),
+        )
+
+
 def seed_demo(force: bool = False) -> None:
     init_db()
     with get_db() as db:
         existing = db.execute("SELECT COUNT(*) FROM systems").fetchone()[0]
-        if existing and not force:
-            return
         if force:
             for table in ["notifications", "incidents", "ai_insights", "external_signals", "readings", "safety_limits", "load_components", "systems", "users", "companies", "areas"]:
                 db.execute(f"DELETE FROM {table}")
+            existing = 0
 
         try:
             db.execute("ALTER TABLE companies ADD COLUMN phone TEXT NOT NULL DEFAULT ''")
         except Exception:
             pass
+
+        if existing and not force:
+            ensure_demo_history_profiles(db)
+            return
 
         db.execute("INSERT INTO companies(name,contact_name,email,phone) VALUES (?,?,?,?)", ("ELPA Demo Industries", "Mekdes Alemu", "ops@demo-client.local", "+251911000111"))
         company_id = db.execute("SELECT id FROM companies WHERE email=?", ("ops@demo-client.local",)).fetchone()[0]
@@ -163,11 +268,11 @@ def seed_demo(force: bool = False) -> None:
 
         area_rows = db.execute("SELECT id,name,center_lat,center_lng FROM areas").fetchall()
         systems = [
-            ("SYS-HW-001", "Physical Prototype Gateway", area_rows[0]),
-            ("SYS-MOCK-102", "Factory Feeder A", area_rows[1]),
-            ("SYS-MOCK-203", "Cold Storage Microgrid", area_rows[1]),
-            ("SYS-MOCK-304", "Water Pump Station", area_rows[2]),
-            ("SYS-MOCK-405", "Textile Line Transformer", area_rows[2]),
+            (DEMO_SYSTEMS[0][0], DEMO_SYSTEMS[0][1], area_rows[0]),
+            (DEMO_SYSTEMS[1][0], DEMO_SYSTEMS[1][1], area_rows[1]),
+            (DEMO_SYSTEMS[2][0], DEMO_SYSTEMS[2][1], area_rows[1]),
+            (DEMO_SYSTEMS[3][0], DEMO_SYSTEMS[3][1], area_rows[2]),
+            (DEMO_SYSTEMS[4][0], DEMO_SYSTEMS[4][1], area_rows[2]),
         ]
         now = datetime.utcnow()
         for idx, (system_id, name, area) in enumerate(systems):
@@ -204,26 +309,4 @@ def seed_demo(force: bool = False) -> None:
                     (area["id"], ts.isoformat(timespec="seconds"), temp, demand, tariff, min(0.95, demand + max(0, temp - 30) / 50), summary),
                 )
 
-        system_rows = db.execute("SELECT id,area_id FROM systems").fetchall()
-        for sys_idx, system in enumerate(system_rows):
-            for minutes in range(30 * 24 * 60, -1, -30):
-                ts = now - timedelta(minutes=minutes)
-                day_wave = math.sin((ts.hour / 24) * math.pi)
-                current = 1.1 + day_wave * 2.6 + random.random() * 0.8 + sys_idx * 0.12
-                temp = 24 + day_wave * 9 + random.random() * 3
-                voltage = 228 + random.uniform(-5, 5)
-                if system["id"] == "SYS-MOCK-203" and ts.hour in (18, 19):
-                    current += 2.0
-                    temp += 6
-                action = "NONE"
-                anomaly = 0
-                reason = ""
-                health = 96
-                if current > 4.5 and temp > 40:
-                    action, anomaly, reason, health = "SHED_ALL", 1, "Seeded transformer stress pattern", 52
-                elif current > 4.5 or temp > 40:
-                    action, anomaly, reason, health = "SHED_P3", 1, "Seeded warning pattern", 70
-                db.execute(
-                    "INSERT INTO readings(system_id,timestamp,voltage,current,temperature,humidity,action,anomaly,reason,health_score,source) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                    (system["id"], ts.isoformat(timespec="seconds"), voltage, current, temp, 56 + random.random() * 12, action, anomaly, reason, health, "seed"),
-                )
+        ensure_demo_history_profiles(db, now)

@@ -11,15 +11,16 @@ const API = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 type User = { id: number; email: string; role: "admin" | "company"; company_id: number | null; name: string };
 type System = {
   id: string; name: string; status: string; health_score: number; location_lat: number; location_lng: number;
-  company_name: string; area_name: string; latest_reading?: Reading;
+  company_name: string; area_name: string; latest_reading?: Reading; live_reading?: Reading; history_profile?: string;
 };
 type Reading = {
   timestamp: string; voltage: number; current: number; temperature: number; humidity: number; action: string;
-  health_score: number; source: string; anomaly: number; reason: string;
+  health_score: number; source: string; anomaly: number; reason: string; source_system_id?: string; system_id?: string;
 };
 type Detail = {
   system: System; readings: Reading[]; components: ComponentLoad[]; features: Record<string, number>;
   insights: Insight[]; incidents: Incident[]; notifications: NotificationLog[]; summary: RangeSummary; range: string; safety_limits: SafetyLimits;
+  live_reading?: Reading | null; telemetry_source_system_id?: string;
 };
 type SafetyLimits = { voltage_min: number; voltage_max: number; current_max: number; temperature_max: number };
 type RangeSummary = {
@@ -72,6 +73,11 @@ function actionCopy(action = "NONE") {
   if (action === "SHED_ALL") return { title: "Critical shutdown", text: "Relay 1 and Relay 2 are OFF.", tone: "critical" };
   if (action === "SHED_P3") return { title: "Priority load shed", text: "Relay 1 is OFF. Relay 2 remains ON.", tone: "warning" };
   return { title: "Normal supply", text: "Relay 1 and Relay 2 are ON.", tone: "normal" };
+}
+function relayStateForAction(component: ComponentLoad, action = "NONE") {
+  if (action === "SHED_ALL") return "OFF";
+  if (action === "SHED_P3") return component.priority === 3 ? "OFF" : "ON";
+  return "ON";
 }
 
 function Login({ onLogin }: { onLogin: (token: string, user: User) => void }) {
@@ -154,9 +160,8 @@ function App() {
   if (!token || !user) return <Login onLogin={(t, u) => { localStorage.setItem("grid_token", t); setToken(t); setUser(u); }} />;
 
   const filtered = systems.filter(s => `${s.id} ${s.name} ${s.area_name}`.toLowerCase().includes(query.toLowerCase()));
-  const latest = detail?.readings[detail.readings.length - 1];
+  const latest = detail?.live_reading || detail?.readings[detail.readings.length - 1];
   const summary = detail?.summary || EMPTY_SUMMARY;
-  const totalKw = detail?.components.reduce((sum, c) => sum + c.current_kw, 0) || 0;
   const risk = detail?.insights[0]?.risk_score || 0;
   const riskInfo = riskCopy(risk);
   async function exportCsv() {
@@ -184,9 +189,14 @@ function App() {
         <Settings size={16} className="user-card-action" />
       </div>
       <div className="search"><Search size={16} /><input placeholder="Find system by ID" value={query} onChange={e => setQuery(e.target.value)} /></div>
-      <nav>{filtered.map(s => <button key={s.id} className={s.id === selected ? "active" : ""} onClick={() => { setSelected(s.id); setSettingsOpen(false); }}>
-        <span>{s.id}</span><small>{s.name}</small><b className={statusClass(s.status)}>{s.status}</b>
-      </button>)}</nav>
+      <nav>{filtered.map(s => {
+        const cardReading = s.latest_reading;
+        return <button key={s.id} className={s.id === selected ? "active" : ""} onClick={() => { setSelected(s.id); setSettingsOpen(false); }}>
+          <span>{s.id}</span><small>{s.name}</small>{s.history_profile && <i>{s.history_profile}</i>}
+          {cardReading && <em>{fmt(cardReading.voltage)} V · {fmt(cardReading.current)} A · {fmt(cardReading.temperature)} C</em>}
+          <b className={statusClass(s.status)}>{s.status}</b>
+        </button>;
+      })}</nav>
       {user.role === "admin" && <div className="sidebar-actions">
         <CreateCustomer token={token} areas={areas} onCreated={() => api<System[]>("/systems", token).then(setSystems)} />
       </div>}
@@ -194,14 +204,14 @@ function App() {
     </aside>
     <section className={`content ${!settingsOpen && !selected ? "map-mode" : ""}`}>
       {(settingsOpen || selected) && <header>
-        <div><h1>{settingsOpen ? "Settings" : user.role === "admin" ? "Fleet Operations" : "Energy Health"}</h1><p>{settingsOpen ? "Account context and decision boundaries." : "Live readings merge with historic telemetry, external signals, and bounded insights."}</p></div>
+        <div><h1>{settingsOpen ? "Settings" : user.role === "admin" ? "Fleet Operations" : "Energy Health"}</h1><p>{settingsOpen ? "Account context." : "Live readings merge with historic telemetry, external signals, and bounded insights."}</p></div>
         <div className="header-actions">
           {settingsOpen && <button className="ghost" onClick={() => setSettingsOpen(false)}><Activity size={16} /> Dashboard</button>}
           {!settingsOpen && selected && <button className="ghost" onClick={() => setSelected("")}><MapPin size={16} /> All systems</button>}
           {!settingsOpen && selected && <div className="segmented">{RANGE_OPTIONS.map(r => <button key={r.key} className={range === r.key ? "on" : ""} onClick={() => setRange(r.key)}>{r.label}</button>)}</div>}
         </div>
       </header>}
-      {settingsOpen && <SettingsSection user={user} detail={detail} onSaveSafetyLimits={saveSafetyLimits} />}
+      {settingsOpen && <SettingsSection user={user} />}
       {!settingsOpen && !selected && <section className="admin-map-first">
         <Map systems={filtered} areas={user.role === "admin" ? areas : []} onSelect={setSelected} />
       </section>}
@@ -217,11 +227,12 @@ function App() {
         <Metric title={`${rangeLabel(range)} avg current`} value={`${fmt(summary.avg_current)} A`} caption={`Latest: ${fmt(latest?.current)} A`} />
         <Metric title={riskInfo.label} value={`${Math.round(risk * 100)}%`} caption={riskInfo.text} tone={riskInfo.tone} />
       </section>
-      <DecisionPanel detail={detail} />
+      <DecisionPanel detail={detail} liveReading={latest} />
+      {user.role === "admin" && <SafetyLimitsPanel systemId={detail.system.id} limits={detail.safety_limits} onSave={saveSafetyLimits} />}
       <RangeSummaryPanel summary={summary} range={range} />
       <section className="main-grid lower">
         <Panel title="System detail" action={<button className="download" onClick={exportCsv}><Download size={16} /> CSV</button>}>
-          <SystemDetail detail={detail} totalKw={totalKw} />
+          <SystemDetail detail={detail} liveReading={latest} />
         </Panel>
         <Panel title="AI recommendations and notifications" icon={<Bell size={18} />}>
           <AgentPanel detail={detail} />
@@ -238,8 +249,8 @@ function Metric({ title, value, caption, tone = "" }: { title: string; value: st
 function Panel({ title, icon, action, children }: { title: string; icon?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode }) {
   return <section className="panel"><div className="panel-title"><div>{icon}{title}</div>{action}</div>{children}</section>;
 }
-function SettingsSection({ user, detail, onSaveSafetyLimits }: { user: User; detail: Detail | null; onSaveSafetyLimits: (limits: SafetyLimits) => Promise<void> }) {
-  return <section className="settings-grid">
+function SettingsSection({ user }: { user: User }) {
+  return <section className="settings-grid profile-only">
     <Panel title="Profile" icon={<Settings size={18} />}>
       <div className="settings-list">
         <div><span>Name</span><strong>{user.name}</strong></div>
@@ -247,9 +258,6 @@ function SettingsSection({ user, detail, onSaveSafetyLimits }: { user: User; det
         <div><span>Access</span><strong>{user.role === "admin" ? "System admin" : "Client"}</strong></div>
       </div>
     </Panel>
-    {user.role === "admin" && (detail ? <SafetyLimitsPanel systemId={detail.system.id} limits={detail.safety_limits} onSave={onSaveSafetyLimits} /> : <Panel title="Safety limits" icon={<SlidersHorizontal size={18} />}>
-      <p className="settings-empty">Select a system to edit its decision boundaries.</p>
-    </Panel>)}
   </section>;
 }
 function Map({ systems, areas, onSelect }: { systems: System[]; areas: AreaSummary[]; onSelect: (id: string) => void }) {
@@ -352,13 +360,16 @@ function StageTooltip({ active, payload, label }: any) {
     {row.reason && <small>{row.reason}</small>}
   </div>;
 }
-function DecisionPanel({ detail }: { detail: Detail | null }) {
-  const latest = detail?.readings[detail.readings.length - 1];
+function DecisionPanel({ detail, liveReading }: { detail: Detail | null; liveReading?: Reading }) {
+  const latest = liveReading || detail?.readings[detail.readings.length - 1];
   const action = actionCopy(latest?.action);
   return <section className={`decision-panel ${action.tone}`}>
     <div><span>Safety governor decision</span><strong>{action.title}</strong><p>{action.text}</p></div>
     <div className="relay-grid">
-      {(detail?.components || []).map(c => <div key={c.id} className={`relay-tile ${c.state === "ON" ? "on" : "off"}`}><small>Relay {c.priority === 3 ? "1" : "2"}</small><b>{c.name.replace("Priority 3 ", "").replace("Priority 2 ", "")}</b><span>{c.state}</span></div>)}
+      {(detail?.components || []).map(c => {
+        const state = relayStateForAction(c, latest?.action);
+        return <div key={c.id} className={`relay-tile ${state === "ON" ? "on" : "off"}`}><small>Relay {c.priority === 3 ? "1" : "2"}</small><b>{c.name.replace("Priority 3 ", "").replace("Priority 2 ", "")}</b><span>{state}</span></div>;
+      })}
     </div>
   </section>;
 }
@@ -417,11 +428,22 @@ function RangeBar({ label, value, total, className }: { label: string; value: nu
   const width = total ? Math.max(3, Math.round((value / total) * 100)) : 0;
   return <div className="range-bar-row"><span>{label}</span><div><i className={className} style={{ width: `${width}%` }} /></div><b>{value}</b></div>;
 }
-function SystemDetail({ detail, totalKw }: { detail: Detail | null; totalKw: number }) {
+function SystemDetail({ detail, liveReading }: { detail: Detail | null; liveReading?: Reading }) {
   if (!detail) return <p>Loading system...</p>;
+  const components = detail.components.map(component => {
+    const state = relayStateForAction(component, liveReading?.action);
+    return { ...component, state, current_kw: state === "OFF" ? 0 : component.current_kw };
+  });
+  const totalKw = components.reduce((sum, component) => sum + component.current_kw, 0);
   return <div className="detail-list">
-    <div><strong>{detail.system.id}</strong><span>{detail.system.name} · {detail.system.area_name}</span></div>
-    <div className="component-bars">{detail.components.map(c => <div key={c.id}><span>{c.name}</span><b>{c.state} · {fmt(c.current_kw)} / {fmt(c.rated_kw)} kW</b><meter min={0} max={c.rated_kw} value={c.current_kw} /></div>)}</div>
+    <div><strong>{detail.system.id}</strong><span>{detail.system.name} · {detail.system.area_name}</span>{detail.system.history_profile && <span>{detail.system.history_profile}</span>}</div>
+    {liveReading && <div className="live-snapshot">
+      <span>Current telemetry</span>
+      <b>{fmt(liveReading.voltage)} V</b>
+      <b>{fmt(liveReading.current)} A</b>
+      <b>{fmt(liveReading.temperature)} C</b>
+    </div>}
+    <div className="component-bars">{components.map(c => <div key={c.id}><span>{c.name}</span><b>{c.state} · {fmt(c.current_kw)} / {fmt(c.rated_kw)} kW</b><meter min={0} max={c.rated_kw} value={c.current_kw} /></div>)}</div>
     <p>Total active load: <strong>{fmt(totalKw)} kW</strong></p>
     <p>Fluctuation: {fmt(detail.features.voltage_fluctuation, 2)} · Ramp: {fmt(detail.features.current_ramp_rate, 2)}A · Predicted current: {fmt(detail.features.predicted_current_60s)}A</p>
   </div>;

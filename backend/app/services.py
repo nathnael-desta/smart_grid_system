@@ -12,6 +12,7 @@ from .analytics import DEFAULT_LIMITS, compute_features, health_score, normalize
 from .auth import create_token, hash_password, verify_password
 from .config import DEFAULT_SYSTEM_ID
 from .db import get_db, row_to_dict, rows_to_dicts
+from .demo_profiles import history_profile_for_system
 
 
 RANGE_DAYS = {"daily": 1, "weekly": 7, "monthly": 30}
@@ -112,6 +113,49 @@ def safety_limits_for_system(db, system_id: str) -> dict:
         (system_id,),
     ).fetchone())
     return normalized_limits(row)
+
+
+def status_for_action(action: str) -> str:
+    if action == "SHED_ALL":
+        return "CRITICAL"
+    if action == "SHED_P3":
+        return "WARNING"
+    return "NORMAL"
+
+
+def latest_physical_reading(db) -> dict | None:
+    live = row_to_dict(db.execute(
+        "SELECT * FROM readings WHERE system_id=? AND source='live' ORDER BY timestamp DESC LIMIT 1",
+        (DEFAULT_SYSTEM_ID,),
+    ).fetchone())
+    if live:
+        return live
+    return row_to_dict(db.execute(
+        "SELECT * FROM readings WHERE system_id=? ORDER BY timestamp DESC LIMIT 1",
+        (DEFAULT_SYSTEM_ID,),
+    ).fetchone())
+
+
+def project_physical_reading(db, source_reading: dict | None, system: dict) -> dict | None:
+    if not source_reading:
+        return None
+    reading = dict(source_reading)
+    reading["system_id"] = system["id"]
+    reading["source_system_id"] = source_reading["system_id"]
+    is_live = source_reading.get("source") == "live"
+    if system["id"] == source_reading["system_id"]:
+        reading["source"] = "live" if is_live else "prototype_snapshot"
+    else:
+        reading["source"] = "live_mirror" if is_live else "prototype_mirror"
+    limits = safety_limits_for_system(db, system["id"])
+    safety = safety_decision(reading, limits)
+    features = compute_features([reading])
+    score = health_score(reading, features, limits)
+    reading["action"] = safety["action"]
+    reading["anomaly"] = int(safety["anomaly"])
+    reading["reason"] = safety["reason"]
+    reading["health_score"] = score
+    return reading
 
 
 def assert_system_access(db, system_id: str, user: dict) -> dict:
@@ -247,9 +291,16 @@ def systems_for_user(user: dict) -> list[dict]:
             """,
             params,
         ).fetchall())
+        physical_reading = latest_physical_reading(db)
         for system in systems:
             latest = row_to_dict(db.execute("SELECT * FROM readings WHERE system_id=? ORDER BY timestamp DESC LIMIT 1", (system["id"],)).fetchone())
-            system["latest_reading"] = latest
+            live_reading = project_physical_reading(db, physical_reading, system)
+            system["latest_reading"] = live_reading or latest
+            system["live_reading"] = live_reading
+            system["history_profile"] = history_profile_for_system(system["id"])
+            if live_reading:
+                system["status"] = status_for_action(live_reading["action"])
+                system["health_score"] = live_reading["health_score"]
     return systems
 
 
@@ -263,9 +314,27 @@ def system_detail(system_id: str, user: dict, range_name: str = "daily") -> dict
         incidents = rows_to_dicts(db.execute("SELECT * FROM incidents WHERE system_id=? AND started_at>=? ORDER BY started_at DESC LIMIT 10", (system_id, start)).fetchall())
         notifications = rows_to_dicts(db.execute("SELECT * FROM notifications WHERE system_id=? AND timestamp>=? ORDER BY timestamp DESC LIMIT 10", (system_id, start)).fetchall())
         limits = safety_limits_for_system(db, system_id)
+        live_reading = project_physical_reading(db, latest_physical_reading(db), system)
     features = compute_features(readings)
     summary = summarize_readings(readings)
-    return {"system": system, "range": range_name, "summary": summary, "readings": readings, "components": components, "features": features, "insights": insights, "incidents": incidents, "notifications": notifications, "safety_limits": limits}
+    if live_reading:
+        system["status"] = status_for_action(live_reading["action"])
+        system["health_score"] = live_reading["health_score"]
+    system["history_profile"] = history_profile_for_system(system["id"])
+    return {
+        "system": system,
+        "range": range_name,
+        "summary": summary,
+        "readings": readings,
+        "components": components,
+        "features": features,
+        "insights": insights,
+        "incidents": incidents,
+        "notifications": notifications,
+        "safety_limits": limits,
+        "live_reading": live_reading,
+        "telemetry_source_system_id": DEFAULT_SYSTEM_ID,
+    }
 
 
 def areas_summary(user: dict, range_name: str = "daily") -> list[dict]:
