@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Activity, Bell, Building2, Download, Lock, LogOut, MapPin, Search, Settings, Shield, SlidersHorizontal } from "lucide-react";
+import { Activity, Bell, Building2, Calendar, Download, Lock, LogOut, MapPin, MessageCircle, Search, Send, Settings, Shield, SlidersHorizontal, X } from "lucide-react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Circle, MapContainer, Marker, TileLayer, Tooltip as LeafletTooltip, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -11,20 +11,21 @@ const API = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 type User = { id: number; email: string; role: "admin" | "company"; company_id: number | null; name: string };
 type System = {
   id: string; name: string; status: string; health_score: number; location_lat: number; location_lng: number;
-  company_name: string; area_name: string; latest_reading?: Reading;
+  company_name: string; area_name: string; latest_reading?: Reading; live_reading?: Reading; history_profile?: string;
 };
 type Reading = {
   timestamp: string; voltage: number; current: number; temperature: number; humidity: number; action: string;
-  health_score: number; source: string; anomaly: number; reason: string;
+  health_score: number; source: string; anomaly: number; reason: string; source_system_id?: string; system_id?: string;
 };
 type Detail = {
   system: System; readings: Reading[]; components: ComponentLoad[]; features: Record<string, number>;
   insights: Insight[]; incidents: Incident[]; notifications: NotificationLog[]; summary: RangeSummary; range: string; safety_limits: SafetyLimits;
+  live_reading?: Reading | null; telemetry_source_system_id?: string;
 };
 type SafetyLimits = { voltage_min: number; voltage_max: number; current_max: number; temperature_max: number };
 type RangeSummary = {
   readings_count: number; avg_voltage: number; avg_current: number; avg_temperature: number; avg_health: number;
-  warning_count: number; critical_count: number; normal_count: number;
+  voltage_fluctuation: number; warning_count: number; critical_count: number; normal_count: number;
 };
 type ComponentLoad = { id: number; name: string; priority: number; critical: number; rated_kw: number; current_kw: number; state: string };
 type Insight = { id: number; event_type: string; risk_score: number; summary: string; recommendation: string; source: string; action: string; timestamp: string };
@@ -33,6 +34,9 @@ type NotificationLog = { id: number; channel: string; recipient: string; message
 type LatchInfo = { latched: boolean; action?: string; reason?: string; latched_at?: string };
 type AreaSummary = { id: number; name: string; center_lat: number; center_lng: number; radius_km: number; systems_count: number; avg_voltage: number; avg_current: number; avg_health: number };
 type DraftSystem = { system_id: string; name: string; latitude: number; longitude: number; area_id?: number };
+type ChatMessage = { role: "user" | "assistant"; content: string; meta?: string };
+type ChatResponse = { reply: string; source: string; systems_count: number; readings_count: number; range: { label: string } };
+type ChatHistories = Record<string, ChatMessage[]>;
 type RangeKey = "last_10_minutes" | "daily" | "weekly" | "monthly" | "year_to_date";
 const RANGE_OPTIONS: { key: RangeKey; label: string }[] = [
   { key: "last_10_minutes", label: "last ten minutes" },
@@ -47,10 +51,16 @@ const EMPTY_SUMMARY: RangeSummary = {
   avg_current: 0,
   avg_temperature: 0,
   avg_health: 0,
+  voltage_fluctuation: 0,
   warning_count: 0,
   critical_count: 0,
   normal_count: 0,
 };
+const FLEET_CHAT_KEY = "__fleet__";
+const CHAT_HISTORY_STORAGE_KEY = "grid_chat_histories";
+const WELCOME_CHAT: ChatMessage[] = [
+  { role: "assistant", content: "I can read this telemetry window and explain the grid behavior in plain language." }
+];
 
 async function api<T>(path: string, token?: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${API}${path}`, {
@@ -69,10 +79,33 @@ function riskCopy(risk = 0) {
   if (risk >= 0.55) return { label: "Rising risk", text: "Demand or fluctuation is building. Watch for warning escalation.", tone: "warning" };
   return { label: "Stable risk", text: "Readings are within the expected operating envelope.", tone: "normal" };
 }
+function fluctuationCopy(voltageFluctuation = 0) {
+  if (voltageFluctuation >= 16) return { label: "Critical voltage swing", text: "Large voltage spread across the selected history range.", tone: "critical" };
+  if (voltageFluctuation > 8) return { label: "Voltage fluctuation", text: "Noticeable voltage variation across the selected history range.", tone: "warning" };
+  return { label: "Voltage fluctuation", text: "Voltage is steady across the selected history range.", tone: "normal" };
+}
 function actionCopy(action = "NONE") {
   if (action === "SHED_ALL") return { title: "Critical shutdown", text: "Relay 1 and Relay 2 are OFF.", tone: "critical" };
   if (action === "SHED_P3") return { title: "Priority load shed", text: "Relay 1 is OFF. Relay 2 remains ON.", tone: "warning" };
   return { title: "Normal supply", text: "Relay 1 and Relay 2 are ON.", tone: "normal" };
+}
+function relayStateForAction(component: ComponentLoad, action = "NONE") {
+  if (action === "SHED_ALL") return "OFF";
+  if (action === "SHED_P3") return component.priority === 3 ? "OFF" : "ON";
+  return "ON";
+}
+function loadChatHistories(): ChatHistories {
+  try {
+    const raw = localStorage.getItem(CHAT_HISTORY_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as ChatHistories;
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+function chatKeyLabel(key: string) {
+  return key === FLEET_CHAT_KEY ? "fleet" : key;
 }
 
 function Login({ onLogin }: { onLogin: (token: string, user: User) => void }) {
@@ -95,8 +128,7 @@ function Login({ onLogin }: { onLogin: (token: string, user: User) => void }) {
     <section className="login-visual">
       <div>
         <Shield size={34} />
-        <h1>Operations Console</h1>
-        <p>Fleet telemetry, bounded decisions, outage risk, and customer-facing energy health in one operational workspace.</p>
+        <h1>Smart Grid Monitor</h1>
       </div>
     </section>
     <form className="login-panel" onSubmit={submit}>
@@ -170,11 +202,12 @@ function App() {
   if (!token || !user) return <Login onLogin={(t, u) => { localStorage.setItem("grid_token", t); setToken(t); setUser(u); }} />;
 
   const filtered = systems.filter(s => `${s.id} ${s.name} ${s.area_name}`.toLowerCase().includes(query.toLowerCase()));
-  const latest = detail?.readings[detail.readings.length - 1];
+  const latest = detail?.live_reading || detail?.readings[detail.readings.length - 1];
   const summary = detail?.summary || EMPTY_SUMMARY;
-  const totalKw = detail?.components.reduce((sum, c) => sum + c.current_kw, 0) || 0;
   const risk = detail?.insights[0]?.risk_score || 0;
   const riskInfo = riskCopy(risk);
+  const fluctuation = summary.voltage_fluctuation;
+  const fluctuationInfo = fluctuationCopy(fluctuation);
   async function exportCsv() {
     const res = await fetch(`${API}/systems/${selected}/export.csv?range=${range}`, { headers: { Authorization: `Bearer ${token}` } });
     const blob = await res.blob();
@@ -200,9 +233,14 @@ function App() {
         <Settings size={16} className="user-card-action" />
       </div>
       <div className="search"><Search size={16} /><input placeholder="Find system by ID" value={query} onChange={e => setQuery(e.target.value)} /></div>
-      <nav>{filtered.map(s => <button key={s.id} className={s.id === selected ? "active" : ""} onClick={() => { setSelected(s.id); setSettingsOpen(false); }}>
-        <span>{s.id}</span><small>{s.name}</small><b className={statusClass(s.status)}>{s.status}</b>
-      </button>)}</nav>
+      <nav>{filtered.map(s => {
+        const cardReading = s.latest_reading;
+        return <button key={s.id} className={s.id === selected ? "active" : ""} onClick={() => { setSelected(s.id); setSettingsOpen(false); }}>
+          <span>{s.id}</span><small>{s.name}</small>{s.history_profile && <i>{s.history_profile}</i>}
+          {cardReading && <em>{fmt(cardReading.voltage)} V · {fmt(cardReading.current)} A · {fmt(cardReading.temperature)} C</em>}
+          <b className={statusClass(s.status)}>{s.status}</b>
+        </button>;
+      })}</nav>
       {user.role === "admin" && <div className="sidebar-actions">
         <CreateCustomer token={token} areas={areas} onCreated={() => api<System[]>("/systems", token).then(setSystems)} />
       </div>}
@@ -210,34 +248,36 @@ function App() {
     </aside>
     <section className={`content ${!settingsOpen && !selected ? "map-mode" : ""}`}>
       {(settingsOpen || selected) && <header>
-        <div><h1>{settingsOpen ? "Settings" : user.role === "admin" ? "Fleet Operations" : "Energy Health"}</h1><p>{settingsOpen ? "Account context and decision boundaries." : "Live readings merge with historic telemetry, external signals, and bounded insights."}</p></div>
+        <div><h1>{settingsOpen ? "Settings" : detail?.system.name || "Energy Health"}</h1></div>
         <div className="header-actions">
           {settingsOpen && <button className="ghost" onClick={() => setSettingsOpen(false)}><Activity size={16} /> Dashboard</button>}
           {!settingsOpen && selected && <button className="ghost" onClick={() => setSelected("")}><MapPin size={16} /> All systems</button>}
           {!settingsOpen && selected && <div className="segmented">{RANGE_OPTIONS.map(r => <button key={r.key} className={range === r.key ? "on" : ""} onClick={() => setRange(r.key)}>{r.label}</button>)}</div>}
         </div>
       </header>}
-      {settingsOpen && <SettingsSection user={user} detail={detail} onSaveSafetyLimits={saveSafetyLimits} />}
+      {settingsOpen && <SettingsSection user={user} />}
       {!settingsOpen && !selected && <section className="admin-map-first">
         <Map systems={filtered} areas={user.role === "admin" ? areas : []} onSelect={setSelected} />
       </section>}
       {!settingsOpen && selected && !detail && <section className="loading-state">Loading selected system...</section>}
       {!settingsOpen && selected && detail && <><section>
-        <Panel title="Telemetry trends" icon={<Activity size={18} />}>
+        <Panel title="Telemetry trends" icon={<Activity size={18} />} action={<span className="live-chip">Live</span>}>
           <Trends readings={detail?.readings || []} range={range} />
         </Panel>
       </section>
       <section className="metric-grid">
         <Metric title={`${rangeLabel(range)} health`} value={`${fmt(summary.avg_health, 0)}`} caption={`Latest system score: ${detail.system.health_score ?? 0}`} tone={statusClass(detail.system.status || "NORMAL")} />
         <Metric title={`${rangeLabel(range)} avg voltage`} value={`${fmt(summary.avg_voltage)} V`} caption={`Latest: ${fmt(latest?.voltage)} V`} />
+        <Metric title={fluctuationInfo.label} value={`${fmt(fluctuation, 2)} V`} caption={fluctuationInfo.text} tone={fluctuationInfo.tone} />
         <Metric title={`${rangeLabel(range)} avg current`} value={`${fmt(summary.avg_current)} A`} caption={`Latest: ${fmt(latest?.current)} A`} />
         <Metric title={riskInfo.label} value={`${Math.round(risk * 100)}%`} caption={riskInfo.text} tone={riskInfo.tone} />
       </section>
-      <DecisionPanel detail={detail} latch={latch} onReset={resetSystem} />
+      <DecisionPanel detail={detail} liveReading={latest} latch={latch} onReset={resetSystem} />
+      {user.role === "admin" && <SafetyLimitsPanel systemId={detail.system.id} limits={detail.safety_limits} onSave={saveSafetyLimits} />}
       <RangeSummaryPanel summary={summary} range={range} />
       <section className="main-grid lower">
         <Panel title="System detail" action={<button className="download" onClick={exportCsv}><Download size={16} /> CSV</button>}>
-          <SystemDetail detail={detail} totalKw={totalKw} />
+          <SystemDetail detail={detail} liveReading={latest} />
         </Panel>
         <Panel title="AI recommendations and notifications" icon={<Bell size={18} />}>
           <AgentPanel detail={detail} />
@@ -245,6 +285,7 @@ function App() {
       </section>
       {user.role === "admin" && <Panel title="Area-wide telemetry"><AreaTable rows={areas} /></Panel>}</>}
     </section>
+    <GridChatbot token={token} selectedSystemId={selected || undefined} selectedSystemName={detail?.system.name} range={range} />
   </main>;
 }
 
@@ -254,8 +295,8 @@ function Metric({ title, value, caption, tone = "" }: { title: string; value: st
 function Panel({ title, icon, action, children }: { title: string; icon?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode }) {
   return <section className="panel"><div className="panel-title"><div>{icon}{title}</div>{action}</div>{children}</section>;
 }
-function SettingsSection({ user, detail, onSaveSafetyLimits }: { user: User; detail: Detail | null; onSaveSafetyLimits: (limits: SafetyLimits) => Promise<void> }) {
-  return <section className="settings-grid">
+function SettingsSection({ user }: { user: User }) {
+  return <section className="settings-grid profile-only">
     <Panel title="Profile" icon={<Settings size={18} />}>
       <div className="settings-list">
         <div><span>Name</span><strong>{user.name}</strong></div>
@@ -263,9 +304,6 @@ function SettingsSection({ user, detail, onSaveSafetyLimits }: { user: User; det
         <div><span>Access</span><strong>{user.role === "admin" ? "System admin" : "Client"}</strong></div>
       </div>
     </Panel>
-    {user.role === "admin" && (detail ? <SafetyLimitsPanel systemId={detail.system.id} limits={detail.safety_limits} onSave={onSaveSafetyLimits} /> : <Panel title="Safety limits" icon={<SlidersHorizontal size={18} />}>
-      <p className="settings-empty">Select a system to edit its decision boundaries.</p>
-    </Panel>)}
   </section>;
 }
 function Map({ systems, areas, onSelect }: { systems: System[]; areas: AreaSummary[]; onSelect: (id: string) => void }) {
@@ -368,8 +406,8 @@ function StageTooltip({ active, payload, label }: any) {
     {row.reason && <small>{row.reason}</small>}
   </div>;
 }
-function DecisionPanel({ detail, latch, onReset }: { detail: Detail | null; latch: LatchInfo | null; onReset: () => void }) {
-  const latest = detail?.readings[detail.readings.length - 1];
+function DecisionPanel({ detail, liveReading, latch, onReset }: { detail: Detail | null; liveReading?: Reading; latch: LatchInfo | null; onReset: () => void }) {
+  const latest = liveReading || detail?.readings[detail.readings.length - 1];
   const action = actionCopy(latest?.action);
   return <section className={`decision-panel ${action.tone}`}>
     <div><span>Safety governor decision</span><strong>{action.title}</strong><p>{action.text}</p></div>
@@ -378,7 +416,10 @@ function DecisionPanel({ detail, latch, onReset }: { detail: Detail | null; latc
       <button className="reset-btn" onClick={onReset}>Reset System</button>
     </div>}
     <div className="relay-grid">
-      {(detail?.components || []).map(c => <div key={c.id} className={`relay-tile ${c.state === "ON" ? "on" : "off"}`}><small>Relay {c.priority === 3 ? "1" : "2"}</small><b>{c.name.replace("Priority 3 ", "").replace("Priority 2 ", "")}</b><span>{c.state}</span></div>)}
+      {(detail?.components || []).map(c => {
+        const state = relayStateForAction(c, latest?.action);
+        return <div key={c.id} className={`relay-tile ${state === "ON" ? "on" : "off"}`}><small>Relay {c.priority === 3 ? "1" : "2"}</small><b>{c.name.replace("Priority 3 ", "").replace("Priority 2 ", "")}</b><span>{state}</span></div>;
+      })}
     </div>
   </section>;
 }
@@ -437,13 +478,24 @@ function RangeBar({ label, value, total, className }: { label: string; value: nu
   const width = total ? Math.max(3, Math.round((value / total) * 100)) : 0;
   return <div className="range-bar-row"><span>{label}</span><div><i className={className} style={{ width: `${width}%` }} /></div><b>{value}</b></div>;
 }
-function SystemDetail({ detail, totalKw }: { detail: Detail | null; totalKw: number }) {
+function SystemDetail({ detail, liveReading }: { detail: Detail | null; liveReading?: Reading }) {
   if (!detail) return <p>Loading system...</p>;
+  const components = detail.components.map(component => {
+    const state = relayStateForAction(component, liveReading?.action);
+    return { ...component, state, current_kw: state === "OFF" ? 0 : component.current_kw };
+  });
+  const totalKw = components.reduce((sum, component) => sum + component.current_kw, 0);
   return <div className="detail-list">
-    <div><strong>{detail.system.id}</strong><span>{detail.system.name} · {detail.system.area_name}</span></div>
-    <div className="component-bars">{detail.components.map(c => <div key={c.id}><span>{c.name}</span><b>{c.state} · {fmt(c.current_kw)} / {fmt(c.rated_kw)} kW</b><meter min={0} max={c.rated_kw} value={c.current_kw} /></div>)}</div>
+    <div><strong>{detail.system.id}</strong><span>{detail.system.name} · {detail.system.area_name}</span>{detail.system.history_profile && <span>{detail.system.history_profile}</span>}</div>
+    {liveReading && <div className="live-snapshot">
+      <span>Current telemetry</span>
+      <b>{fmt(liveReading.voltage)} V</b>
+      <b>{fmt(liveReading.current)} A</b>
+      <b>{fmt(liveReading.temperature)} C</b>
+    </div>}
+    <div className="component-bars">{components.map(c => <div key={c.id}><span>{c.name}</span><b>{c.state} · {fmt(c.current_kw)} / {fmt(c.rated_kw)} kW</b><meter min={0} max={c.rated_kw} value={c.current_kw} /></div>)}</div>
     <p>Total active load: <strong>{fmt(totalKw)} kW</strong></p>
-    <p>Fluctuation: {fmt(detail.features.voltage_fluctuation, 2)} · Ramp: {fmt(detail.features.current_ramp_rate, 2)}A · Predicted current: {fmt(detail.features.predicted_current_60s)}A</p>
+    <p>Recent fluctuation: {fmt(detail.features.voltage_fluctuation, 2)} · Ramp: {fmt(detail.features.current_ramp_rate, 2)}A · Predicted current: {fmt(detail.features.predicted_current_60s)}A</p>
   </div>;
 }
 function AgentPanel({ detail }: { detail: Detail | null }) {
@@ -463,6 +515,95 @@ function AgentPanel({ detail }: { detail: Detail | null }) {
       {!(detail?.notifications || []).length && <p>No notifications triggered.</p>}
     </div>
   </div>;
+}
+function GridChatbot({ token, selectedSystemId, selectedSystemName, range }: { token: string; selectedSystemId?: string; selectedSystemName?: string; range: RangeKey }) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [loadingKey, setLoadingKey] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const [chatHistories, setChatHistories] = useState<ChatHistories>(() => loadChatHistories());
+  const chatKey = selectedSystemId || FLEET_CHAT_KEY;
+  const messages = chatHistories[chatKey] || WELCOME_CHAT;
+  const loading = loadingKey === chatKey;
+  const scope = selectedSystemId ? `${selectedSystemId}${selectedSystemName ? ` · ${selectedSystemName}` : ""}` : "All accessible systems";
+  useEffect(() => {
+    localStorage.setItem(CHAT_HISTORY_STORAGE_KEY, JSON.stringify(chatHistories));
+  }, [chatHistories]);
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ block: "end" });
+  }, [chatKey, messages, loading, open]);
+
+  function setScopedMessages(key: string, nextMessages: ChatMessage[]) {
+    setChatHistories(current => ({ ...current, [key]: nextMessages }));
+  }
+
+  async function sendMessage(content = draft) {
+    const text = content.trim();
+    if (!text || loadingKey) return;
+    const activeKey = chatKey;
+    const activeSystemId = selectedSystemId;
+    const activeMessages = chatHistories[activeKey] || WELCOME_CHAT;
+    const scopedNextMessages: ChatMessage[] = [...activeMessages, { role: "user", content: text }];
+    setScopedMessages(activeKey, scopedNextMessages);
+    setDraft("");
+    setLoadingKey(activeKey);
+    try {
+      const data = await api<ChatResponse>("/ai/chat", token, {
+        method: "POST",
+        body: JSON.stringify({
+          messages: scopedNextMessages.map(({ role, content }) => ({ role, content })),
+          system_id: activeSystemId,
+          range,
+          start_date: startDate || undefined,
+          end_date: endDate || undefined,
+        })
+      });
+      setScopedMessages(activeKey, [...scopedNextMessages, { role: "assistant", content: data.reply, meta: `${data.source} · ${data.readings_count} readings` }]);
+    } catch (err) {
+      setScopedMessages(activeKey, [...scopedNextMessages, {
+        role: "assistant",
+        content: `I could not reach the AI provider for this analysis. ${String(err)}`,
+        meta: "provider unavailable"
+      }]);
+    } finally {
+      setLoadingKey("");
+    }
+  }
+
+  return <>
+    <button className={`chat-launcher ${open ? "active" : ""}`} onClick={() => setOpen(!open)} aria-label={open ? "Close grid AI chat" : "Open grid AI chat"}>
+      {open ? <X size={22} /> : <MessageCircle size={24} />}
+    </button>
+    {open && <section className="chat-widget">
+      <div className="chat-head">
+        <div><strong>Grid AI</strong><span>{scope} · thread: {chatKeyLabel(chatKey)}</span></div>
+        <button className="ghost icon-only" onClick={() => setOpen(false)} aria-label="Close chat"><X size={17} /></button>
+      </div>
+      <div className="chat-range">
+        <div><Calendar size={16} /><span>{rangeLabel(range)}</span></div>
+        <label>Start<input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} /></label>
+        <label>End<input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} /></label>
+      </div>
+      <div className="chat-messages">
+        {messages.map((message, index) => <div key={index} className={`chat-message ${message.role}`}>
+          <p>{message.content}</p>
+          {message.meta && <small>{message.meta}</small>}
+        </div>)}
+        {loading && <div className="chat-message assistant"><p>Analyzing telemetry with the AI provider...</p></div>}
+        <div ref={messagesEndRef} />
+      </div>
+      <div className="chat-quick">
+        <button type="button" className="ghost" onClick={() => sendMessage("Summarize the actual telemetry data in this date range. Include reading count, normal/warning/critical/anomaly counts, voltage/current/temperature behavior, worst affected systems, and what it means in plain language.")}>Summarize range</button>
+        <button type="button" className="ghost" onClick={() => sendMessage("What should I pay attention to right now?")}>Current risk</button>
+      </div>
+      <form className="chat-form" onSubmit={e => { e.preventDefault(); sendMessage(); }}>
+        <input value={draft} onChange={e => setDraft(e.target.value)} placeholder="Ask about voltage, load, heat, relays..." />
+        <button disabled={Boolean(loadingKey) || !draft.trim()} aria-label="Send message"><Send size={18} /></button>
+      </form>
+    </section>}
+  </>;
 }
 function AreaTable({ rows }: { rows: AreaSummary[] }) {
   return <table><thead><tr><th>Area</th><th>Systems</th><th>Avg V</th><th>Avg I</th><th>Health</th></tr></thead><tbody>{rows.map(r => <tr key={r.id}><td>{r.name}</td><td>{r.systems_count}</td><td>{fmt(r.avg_voltage)}</td><td>{fmt(r.avg_current)}</td><td>{fmt(r.avg_health, 0)}</td></tr>)}</tbody></table>;

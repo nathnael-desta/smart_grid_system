@@ -50,6 +50,19 @@ class SafetyLimits(BaseModel):
     temperature_max: float
 
 
+class ChatMessage(BaseModel):
+    role: str
+    content: str
+
+
+class GridChatRequest(BaseModel):
+    messages: list[ChatMessage]
+    system_id: str | None = None
+    range: str = "daily"
+    start_date: str | None = None
+    end_date: str | None = None
+
+
 class GridState(BaseModel):
     latest: SensorReading | None = None
     anomaly: bool = False

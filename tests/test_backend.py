@@ -2,6 +2,7 @@ import os
 import tempfile
 import unittest
 from datetime import datetime, timedelta
+from statistics import pstdev
 
 fd, path = tempfile.mkstemp()
 os.close(fd)
@@ -23,6 +24,7 @@ class BackendFlowTest(unittest.TestCase):
         systems = systems_for_user(self.admin)
         self.assertGreaterEqual(len(systems), 5)
         self.assertEqual(systems[0]["id"], "SYS-HW-001")
+        self.assertEqual(systems[1]["history_profile"], "Historically bad feeder")
 
     def test_safety_governor_critical_action(self):
         response = process_reading({"voltage": 230, "current": 5.2, "temperature": 43, "humidity": 60})
@@ -56,6 +58,41 @@ class BackendFlowTest(unittest.TestCase):
         self.assertEqual(response["action"], "NONE")
         self.assertEqual(response["safety_limits"]["current_max"], 6.0)
         self.assertEqual(response["effective_limits"]["current_max"], 6.0)
+
+    def test_mock_systems_project_physical_live_reading(self):
+        process_reading({"voltage": 170, "current": 2.0, "temperature": 25, "humidity": 60})
+        systems = systems_for_user(self.admin)
+        hardware = next(system for system in systems if system["id"] == "SYS-HW-001")
+        mock = next(system for system in systems if system["id"] == "SYS-MOCK-304")
+
+        self.assertEqual(hardware["latest_reading"]["source"], "live")
+        self.assertEqual(mock["latest_reading"]["source"], "live_mirror")
+        self.assertEqual(mock["latest_reading"]["voltage"], hardware["latest_reading"]["voltage"])
+        self.assertEqual(mock["latest_reading"]["source_system_id"], "SYS-HW-001")
+
+        detail = system_detail("SYS-MOCK-304", self.admin, "daily")
+        self.assertEqual(detail["live_reading"]["source"], "live_mirror")
+        self.assertTrue(detail["readings"])
+        self.assertTrue(all(row["source"] == "scenario" for row in detail["readings"]))
+
+    def test_mock_histories_have_visible_presentation_variation(self):
+        bad = system_detail("SYS-MOCK-102", self.admin, "monthly")
+        healthy = system_detail("SYS-MOCK-304", self.admin, "monthly")
+        bad_voltage_spread = pstdev([row["voltage"] for row in bad["readings"]])
+        healthy_voltage_spread = pstdev([row["voltage"] for row in healthy["readings"]])
+
+        self.assertGreater(bad_voltage_spread, 20)
+        self.assertGreater(bad["summary"]["warning_count"] + bad["summary"]["critical_count"], 100)
+        self.assertLess(healthy_voltage_spread, bad_voltage_spread)
+        self.assertEqual(healthy["summary"]["critical_count"], 0)
+
+    def test_summary_voltage_fluctuation_tracks_selected_range(self):
+        daily = system_detail("SYS-MOCK-102", self.admin, "daily")
+        last_ten = system_detail("SYS-MOCK-102", self.admin, "last_10_minutes")
+        expected_daily = round(pstdev([row["voltage"] for row in daily["readings"]]), 3)
+
+        self.assertEqual(daily["summary"]["voltage_fluctuation"], expected_daily)
+        self.assertGreater(daily["summary"]["voltage_fluctuation"], last_ten["summary"]["voltage_fluctuation"])
 
     def test_area_summary_and_csv_export(self):
         areas = areas_summary(self.admin, "weekly")

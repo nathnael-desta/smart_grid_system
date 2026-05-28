@@ -9,11 +9,12 @@ from fastapi.responses import Response
 
 from .app.auth import current_user, require_admin
 from .app.db import get_db
-from .app.schema import CustomerCreate, GridState, LoginRequest, PasswordResetConfirm, PasswordResetRequest, SafetyLimits, SensorReading
+from .app.schema import CustomerCreate, GridChatRequest, GridState, LoginRequest, PasswordResetConfirm, PasswordResetRequest, SafetyLimits, SensorReading
 from .app.seed import seed_demo
 from .app.services import (
     areas_summary,
     authenticate,
+    chat_with_grid_ai,
     confirm_reset,
     create_customer,
     csv_export,
@@ -103,6 +104,11 @@ def patch_safety_limits(system_id: str, body: SafetyLimits, user: dict = Depends
 @app.get("/systems/{system_id}/export.csv")
 def export_system(system_id: str, range: str = "daily", user: dict = Depends(current_user)):
     return Response(csv_export(system_id, user, range), media_type="text/csv")
+
+
+@app.post("/ai/chat")
+def grid_ai_chat(body: GridChatRequest, user: dict = Depends(current_user)):
+    return chat_with_grid_ai(body.model_dump(), user)
 
 
 @app.get("/status")
