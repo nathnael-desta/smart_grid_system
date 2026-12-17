@@ -118,7 +118,7 @@ flowchart LR
 </p>
 
 - SimulIDE circuit files live in [`simulation/final.sim1`](simulation/final.sim1) and [`simulation/basic_ckt.sim1`](simulation/basic_ckt.sim1) (loading compiled `.hex` firmware).
-- Detailed wiring, macOS/Linux simulation steps, and hardware bring-up phases are documented in [`docs/hardware/implementation.md`](docs/hardware/implementation.md), [`docs/SIMULATION_SETUP.md`](docs/SIMULATION_SETUP.md), [`docs/MACOS_SIMULATION_SETUP.md`](docs/MACOS_SIMULATION_SETUP.md), and [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md).
+- Detailed wiring, macOS/Linux simulation steps, hardware bring-up phases, and the full architecture write-up are documented in [`docs/technical-report.pdf`](docs/technical-report.pdf), [`docs/hardware/implementation.md`](docs/hardware/implementation.md), [`docs/SIMULATION_SETUP.md`](docs/SIMULATION_SETUP.md), [`docs/MACOS_SIMULATION_SETUP.md`](docs/MACOS_SIMULATION_SETUP.md), and [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md).
 
 ---
 
@@ -216,6 +216,7 @@ smart_grid_system/
 │   ├── styles.css              # UI styling
 │   └── vite-env.d.ts
 ├── docs/
+│   ├── technical-report.pdf    # Full technical report (methodology, hardware, evaluation)
 │   ├── assets/                 # README screenshots, circuit diagram, and visual checklist
 │   ├── hardware/implementation.md
 │   ├── SIMULATION_SETUP.md
