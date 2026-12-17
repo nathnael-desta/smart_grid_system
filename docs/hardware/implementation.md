@@ -166,8 +166,8 @@ You already have this from ping-pong, but double-check:
 
 | From | To | Notes |
 |---|---|---|
-| Mega pin 18 (TX1) | 1N4148 diode anode | Cathode (stripe side) goes to ESP32 |
-| 1N4148 diode cathode | ESP32 GPIO16 | 10kΩ pullup from GPIO16 to 3.3V |
+| Mega pin 18 (TX1) | 1N4148 diode cathode (stripe side) | Blocks 5V HIGH from Mega TX1; conducts on 0V LOW |
+| 1N4148 diode anode | ESP32 GPIO16 (RX2) | 10kΩ pullup from GPIO16 to 3.3V (holds HIGH/idle at 3.3V) |
 | ESP32 GPIO17 | Mega pin 19 (RX1) | Direct wire |
 | Mega GND | ESP32 GND | Common ground — essential |
 

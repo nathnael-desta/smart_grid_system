@@ -113,11 +113,16 @@ flowchart LR
 
 ## Circuit & Simulation Assets
 
+| Hardware Architecture (Cirkit Designer) | SimulIDE & Bench Mode (Cirkit Designer) |
+|---|---|
+| ![Complete Hardware Wiring](docs/assets/circuit-diagram.png) | ![SimulIDE Bench Mode Wiring](docs/assets/simulide-bench-schematic.png) |
+
 <p align="center">
-  <img src="docs/assets/circuit-diagram.png" alt="Hardware & Software Circuit Architecture Diagram" width="85%" />
+  <img src="docs/assets/simulide-vs-cirkit-montage.png" alt="SimulIDE & Legacy vs. Cirkit Designer Schematics Comparison" width="90%" />
 </p>
 
-- SimulIDE circuit files live in [`simulation/final.sim1`](simulation/final.sim1) and [`simulation/basic_ckt.sim1`](simulation/basic_ckt.sim1) (loading compiled `.hex` firmware).
+- **Cirkit Designer source files** (vector-exported & firmware-verified): [`docs/hardware/cirkit/smart_grid_hardware.ckt`](docs/hardware/cirkit/smart_grid_hardware.ckt) ([online project](https://app.cirkitdesigner.com/project/569104bd-429b-413c-b443-6694629da7a3)) and [`docs/hardware/cirkit/smart_grid_simulation.ckt`](docs/hardware/cirkit/smart_grid_simulation.ckt) ([online project](https://app.cirkitdesigner.com/project/9def2dac-4fdd-4abe-8b7f-991a054a4ace)), plus the CAD walkthrough highlight reel [`docs/assets/cirkit-workflow-montage.mp4`](docs/assets/cirkit-workflow-montage.mp4).
+- **SimulIDE circuit files**: [`simulation/final.sim1`](simulation/final.sim1) and [`simulation/basic_ckt.sim1`](simulation/basic_ckt.sim1) (loading compiled `.hex` firmware; reference capture in [`docs/assets/simulide-circuit.png`](docs/assets/simulide-circuit.png)).
 - Detailed wiring, macOS/Linux simulation steps, hardware bring-up phases, and the full architecture write-up are documented in [`docs/technical-report.pdf`](docs/technical-report.pdf), [`docs/hardware/implementation.md`](docs/hardware/implementation.md), [`docs/SIMULATION_SETUP.md`](docs/SIMULATION_SETUP.md), [`docs/MACOS_SIMULATION_SETUP.md`](docs/MACOS_SIMULATION_SETUP.md), and [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md).
 
 ---
@@ -218,7 +223,9 @@ smart_grid_system/
 ├── docs/
 │   ├── technical-report.pdf    # Full technical report (methodology, hardware, evaluation)
 │   ├── assets/                 # README screenshots, circuit diagram, and visual checklist
-│   ├── hardware/implementation.md
+│   ├── hardware/
+│   │   ├── cirkit/             # Reproducible Cirkit Designer (.ckt) hardware & bench schematics
+│   │   └── implementation.md
 │   ├── SIMULATION_SETUP.md
 │   ├── MACOS_SIMULATION_SETUP.md
 │   ├── TESTING_GUIDE.md
