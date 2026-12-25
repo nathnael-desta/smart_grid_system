@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import io
+import os
 import secrets
 from datetime import datetime, timedelta, timezone
 from statistics import pstdev
@@ -91,7 +92,9 @@ def request_reset(email: str) -> dict:
     token = secrets.token_urlsafe(18)
     with get_db() as db:
         db.execute("UPDATE users SET reset_token=? WHERE email=?", (token, email))
-    return {"status": "mock_sent", "reset_token": token}
+    if os.getenv("GRID_DEMO_MODE") == "1":
+        return {"status": "mock_sent", "reset_token": token}
+    return {"status": "sent_if_account_exists"}
 
 
 def confirm_reset(token: str, password: str) -> dict:
@@ -169,6 +172,11 @@ def assert_system_access(db, system_id: str, user: dict) -> dict:
     if user["role"] != "admin" and system["company_id"] != user["company_id"]:
         raise HTTPException(403, "Not allowed")
     return system
+
+
+def ensure_system_access(system_id: str, user: dict) -> dict:
+    with get_db() as db:
+        return assert_system_access(db, system_id, user)
 
 
 def update_safety_limits(system_id: str, user: dict, limits: dict) -> dict:

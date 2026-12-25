@@ -9,8 +9,11 @@ os.close(fd)
 os.environ["GRID_DB_PATH"] = path
 os.environ["OPENROUTER_API_KEY"] = ""
 
+from fastapi.testclient import TestClient
+
+from backend.main import app
 from backend.app.seed import seed_demo
-from backend.app.services import authenticate, areas_summary, csv_export, process_reading, range_start, system_detail, systems_for_user, update_safety_limits
+from backend.app.services import authenticate, areas_summary, create_customer, csv_export, process_reading, range_start, request_reset, system_detail, systems_for_user, update_safety_limits
 from backend.app.analytics import effective_limits_for_temperature, normalized_limits
 
 
@@ -123,6 +126,44 @@ class BackendFlowTest(unittest.TestCase):
             with self.subTest(range=name):
                 start = datetime.fromisoformat(range_start(name))
                 self.assertAlmostEqual((now - start).total_seconds(), duration.total_seconds(), delta=5)
+
+    def test_latch_reset_requires_auth_and_system_access(self):
+        create_customer(
+            "Other Utility",
+            "Other Contact",
+            "+251900000000",
+            "other@other.local",
+            "other123",
+            [{"system_id": "SYS-OTHER-999", "name": "Other Grid", "latitude": 9.0, "longitude": 38.7}],
+        )
+        client = TestClient(app)
+        unauth = client.get("/systems/SYS-HW-001/latch")
+        self.assertEqual(unauth.status_code, 401)
+
+        client_auth = authenticate("client@client.local", "client123")["access_token"]
+        headers = {"Authorization": f"Bearer {client_auth}"}
+        forbidden = client.get("/systems/SYS-OTHER-999/latch", headers=headers)
+        self.assertEqual(forbidden.status_code, 403)
+
+        allowed = client.get("/systems/SYS-HW-001/latch", headers=headers)
+        self.assertEqual(allowed.status_code, 200)
+        reset_forbidden = client.post("/systems/SYS-OTHER-999/reset", headers=headers)
+        self.assertEqual(reset_forbidden.status_code, 403)
+        reset_allowed = client.post("/systems/SYS-HW-001/reset", headers=headers)
+        self.assertEqual(reset_allowed.status_code, 200)
+
+    def test_password_reset_hides_token_unless_demo_mode(self):
+        prev = os.environ.pop("GRID_DEMO_MODE", None)
+        try:
+            hidden = request_reset("client@client.local")
+            self.assertNotIn("reset_token", hidden)
+            os.environ["GRID_DEMO_MODE"] = "1"
+            demo = request_reset("client@client.local")
+            self.assertIn("reset_token", demo)
+        finally:
+            os.environ.pop("GRID_DEMO_MODE", None)
+            if prev is not None:
+                os.environ["GRID_DEMO_MODE"] = prev
 
 
 if __name__ == "__main__":

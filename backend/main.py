@@ -18,6 +18,7 @@ from .app.services import (
     confirm_reset,
     create_customer,
     csv_export,
+    ensure_system_access,
     process_reading,
     request_reset,
     system_detail,
@@ -125,7 +126,8 @@ def get_status():
 
 
 @app.get("/systems/{system_id}/latch")
-def get_latch(system_id: str):
+def get_latch(system_id: str, user: dict = Depends(current_user)):
+    ensure_system_access(system_id, user)
     latch = shed_latches.get(system_id)
     if latch:
         return {"latched": True, **latch}
@@ -134,6 +136,7 @@ def get_latch(system_id: str):
 
 @app.post("/systems/{system_id}/reset")
 def reset_latch(system_id: str, user: dict = Depends(current_user)):
+    ensure_system_access(system_id, user)
     shed_latches.pop(system_id, None)
     with get_db() as db:
         db.execute("UPDATE systems SET status='NORMAL' WHERE id=?", (system_id,))

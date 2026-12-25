@@ -6,8 +6,6 @@ An end-to-end IoT grid health monitoring, deterministic load-shedding, and AI-as
   <img src="docs/assets/dashboard-preview.png" alt="ELPA Smart Grid Operations Console — Telemetry trends, safety governor, and relay control" width="100%" />
 </p>
 
-<!-- TODO: add physical hardware wiring / prototype photo at docs/assets/hardware-prototype.jpg -->
-
 ---
 
 ## Problem & Approach
@@ -104,10 +102,10 @@ flowchart LR
 |---|---|---|
 | Backend unit tests (`tests/test_backend.py`) | **12 / 12 passed** (`4.86 s`) | Covers seeded profiles, `SHED_ALL` / `SHED_P3`, thermal derating, per-system limits, live-to-mock projection, time ranges, CSV export |
 | Frontend production build (`npm run build`) | **Passed** (`tsc && vite build`, 2241 modules) | Zero TypeScript or Vite bundling errors |
-| Hardware round-trip latency (Mega → WS → Relay) | `<!-- TODO: add metric -->` | Unmeasured on physical bench in repo |
-| Sensor calibration error vs. reference meter | `<!-- TODO: add metric -->` | Unmeasured on physical bench in repo |
-| Anomaly / risk scoring evaluation on real fault traces | `<!-- TODO: add metric -->` | Only deterministic unit scenarios currently in repo |
-| ESP32 WebSocket soak uptime & packet drop rate | `<!-- TODO: add metric -->` | Unmeasured in repo |
+| Hardware round-trip latency (Mega → WS → Relay) | Not yet benchmarked | Unmeasured on physical bench in repo |
+| Sensor calibration error vs. reference meter | Not yet benchmarked | Unmeasured on physical bench in repo |
+| Anomaly / risk scoring evaluation on real fault traces | Not yet benchmarked | Only deterministic unit scenarios currently in repo |
+| ESP32 WebSocket soak uptime & packet drop rate | Not yet benchmarked | Unmeasured in repo |
 
 ---
 
